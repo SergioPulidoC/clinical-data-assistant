@@ -224,3 +224,6 @@ __marimo__/
 
 # Trained models and other generated outputs
 /artifacts/
+
+# Local working notes
+/notes/
