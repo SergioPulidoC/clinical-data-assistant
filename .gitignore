@@ -221,3 +221,6 @@ __marimo__/
 
 # Project data (not tracked)
 /data/
+
+# Trained models and other generated outputs
+/artifacts/
