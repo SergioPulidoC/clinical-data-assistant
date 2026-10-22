@@ -98,18 +98,28 @@ model that is guessing.
 
 ## Readmission: the actionable insights
 
+**Why we looked at readmission.** The brief asks us to point out risk factors and possible
+interventions. For the two outcomes we were asked to predict, there is nothing useful to report:
+COPD isn't linked to anything in the data, and ALT simply mirrors BMI. So we asked a different
+question: is *any* outcome in this table linked to patient characteristics? Readmission (a patient
+coming back to hospital after being discharged) is the only one, and it's something hospitals
+actively work to reduce. Looking at it was our choice, not a request in the brief.
+
 ![Readmission rate by risk factor](images/readmission_risk_factors.png)
 
-26% of patients are readmitted. With 95% confidence intervals:
+About 1 in 4 patients (26%) were readmitted. The small bars on each column show the range the true
+rate most likely falls in (95% confidence).
 
-- **Smoking** is the clearest risk factor: 33.3% of smokers are readmitted vs 23.2% of non-smokers.
-  *Possible intervention:* smoking-cessation support as part of discharge planning.
-- **Age**: the rate climbs from 23.4% (18–34) to 29.5% (65–89). *Possible intervention:*
-  prioritize older patients for post-discharge follow-up calls or visits.
-- **High income** is associated with a *higher* rate (30.1% vs ~25%). It's counter-intuitive and
-  worth investigating (access to care? recording practices?) before acting on it.
-- Diet, exercise, sex and urban/rural residence show no meaningful difference.
-- Even combined, the features predict readmission only weakly (AUC 0.56). They can help target
-  programs at groups, not make decisions about individual patients.
+- **Smokers come back more often:** 1 in 3 (33%) vs fewer than 1 in 4 (23%) of non-smokers.
+  Helping smokers quit as part of discharge planning is an intervention worth testing.
+- **Older patients come back more often:** 30% for ages 65–89 vs 23% for ages 18–34. Follow-up
+  calls or visits after discharge could focus on them.
+- **Higher-income patients come back more often** (30% vs 25%). That's unexpected and worth
+  investigating before acting on it.
+- Diet, exercise, sex and living in a city or not make no real difference.
+- These factors point to *groups* worth focusing on. They're not strong enough to predict whether a
+  specific patient will be readmitted (a model using all of them scores an AUC of 0.56, where 0.5
+  is a coin flip).
 
-These are associations in observational data, not causal effects.
+These are associations, not proof of cause: smoking, for example, may go together with other
+things that also lead to readmission.
