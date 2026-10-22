@@ -10,7 +10,7 @@ What the patient table says, and what it means for Data Doctor. All numbers come
 | **ALT is BMI plus noise** | r = 0.9998; BMI-only linear regression R² = 0.9996; without BMI R² < 0 | Final ALT model is a linear regression on BMI. The assistant flags BMI as the key input. |
 | **COPD can't be predicted from this table** | No feature's mutual information clears the noise floor; AUC ≈ 0.50 for every class; no model beats random guessing | The COPD model is evaluated honestly against baselines and returns probabilities. The assistant says the prediction reflects base rates. |
 | **Readmission has real risk factors** | Smokers 33% vs 23%; ages 65–89 30% vs 23% for 18–34; high income 30% vs 25% | Material for the risk-factor and intervention insights. |
-| **Features are almost independent of each other** | \|r\| ≤ 0.03 for every pair not involving readmission | No multicollinearity, and no hidden structure. A sign of synthetic data. |
+| **Features are almost independent of each other** | All correlations ≤ 0.03 for pairs not involving readmission | No multicollinearity, and no hidden structure. A sign of synthetic data. |
 | **`"None"` is a real category** | 2,012 exercise and 1,040 education values | The loader keeps it. pandas' default parsing would silently turn them into missing values. |
 
 ## The dataset
