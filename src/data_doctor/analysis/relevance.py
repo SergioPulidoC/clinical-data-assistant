@@ -9,6 +9,8 @@ from sklearn.base import BaseEstimator
 from sklearn.feature_selection import mutual_info_classif, mutual_info_regression
 from sklearn.model_selection import BaseCrossValidator, cross_validate
 
+from data_doctor.config import SEED
+
 
 @dataclass(frozen=True)
 class ModelSpec:
@@ -22,7 +24,7 @@ def mutual_information(
     X: pd.DataFrame,
     y: pd.Series,
     discrete_target: bool,
-    seed: int = 0,
+    seed: int = SEED,
 ) -> pd.Series:
     """Mutual information between each feature and the target, highest first."""
     scorer = mutual_info_classif if discrete_target else mutual_info_regression
@@ -37,7 +39,7 @@ def mutual_information_noise_floor(
     y: pd.Series,
     discrete_target: bool,
     n_shuffles: int = 5,
-    seed: int = 0,
+    seed: int = SEED,
 ) -> float:
     """Highest mutual information any feature reaches against randomly shuffled targets.
 

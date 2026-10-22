@@ -45,15 +45,19 @@ Four techniques, from quick screening to conclusive evidence:
 
 - BMI's correlation with ALT is 0.9998, and its MI is ~3.9 nats. Every other feature is at noise level.
 - In the gradient-boosting model, **99.4%** of the total SHAP contribution goes to BMI.
-- Ablation (5-fold CV):
+- Ablation: 5-fold CV over two models × three feature sets. Within a column only the features
+  change, within a row only the model changes, so each comparison changes one thing at a time.
+  Baseline (predict the mean): R² = -0.0002, RMSE = 4.90.
 
-| Model | R² | RMSE |
+| Features | Linear: R² (RMSE) | Gradient boosting: R² (RMSE) |
 |---|---|---|
-| Predict the mean (baseline) | -0.0002 | 4.90 |
-| Gradient boosting, all features | 0.9991 | 0.148 |
-| Linear, all features | 0.9996 | 0.102 |
-| **Linear, BMI only** | **0.9996** | **0.102** |
-| Gradient boosting, all but BMI | -0.0340 | 4.98 |
+| All features | 0.9996 (0.102) | 0.9991 (0.148) |
+| **BMI only** | **0.9996 (0.102)** | 0.9991 (0.146) |
+| All but BMI | -0.0018 (4.90) | -0.0340 (4.98) |
+
+With either model, BMI alone matches all features and dropping BMI falls to the baseline, so the
+conclusion doesn't depend on the model. Linear also beats gradient boosting when BMI is available:
+the true relationship is a straight line, which tree models can only approximate in small steps.
 
 The fitted line is `ALT = 0.9999 · BMI + 0.0023`, with a residual standard deviation of 0.10.
 
