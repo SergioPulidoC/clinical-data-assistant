@@ -20,3 +20,11 @@ def encode_features(df: pd.DataFrame) -> pd.DataFrame:
     for col in code_columns:
         encoded[col] = encoded[col].cat.codes.astype("int64")
     return pd.get_dummies(encoded, columns=list(ONE_HOT_COLUMNS), dtype="int64")
+
+
+def source_feature(encoded_column: str) -> str:
+    """Name of the schema feature an encoded column came from (e.g. 'diagnosis_code_D3')."""
+    for col in ONE_HOT_COLUMNS:
+        if encoded_column.startswith(f"{col}_"):
+            return col
+    return encoded_column

@@ -3,7 +3,7 @@ import pytest
 
 from data_doctor.config import PATIENT_CSV
 from data_doctor.data.loader import load_patients
-from data_doctor.features import encode_features
+from data_doctor.features import encode_features, source_feature
 
 
 @pytest.fixture(scope="module")
@@ -37,3 +37,15 @@ def test_diagnosis_is_one_hot_and_targets_are_excluded(patients):
     assert (encoded[diagnosis_columns].sum(axis=1) == 1).all()
     assert "alanine_aminotransferase" not in encoded.columns
     assert "chronic_obstructive_pulmonary_disease" not in encoded.columns
+
+
+@pytest.mark.parametrize(
+    ("encoded_column", "feature"),
+    [
+        ("diagnosis_code_D3", "diagnosis_code"),
+        ("bmi", "bmi"),
+        ("exercise_frequency", "exercise_frequency"),
+    ],
+)
+def test_source_feature_maps_encoded_columns_back(encoded_column, feature):
+    assert source_feature(encoded_column) == feature
