@@ -3,6 +3,7 @@ import random
 import pytest
 
 from data_doctor.data.schema import FEATURES
+from data_doctor.evals import generation
 from data_doctor.evals.extraction_generation import (
     FACT_TEXT,
     HELD_OUT_PHRASES,
@@ -14,6 +15,7 @@ from data_doctor.evals.extraction_generation import (
 )
 from data_doctor.evals.generation import held_out_violations
 from data_doctor.evals.review import ReviewIncompleteError, finalize, split_dev_test
+from data_doctor.llm.base import ChatResponse
 
 
 def test_held_out_phrases_come_from_the_prompt_guide():
@@ -96,3 +98,20 @@ def test_split_keeps_brief_in_test_and_halves_each_group():
     assert len(dev) == 4 and len(test) == 5
     assert sum(c["expected"] == "table" for c in dev) == 2
     assert split_dev_test(cases) == (dev, test)
+
+
+def test_malformed_generator_replies_are_retried(monkeypatch):
+    replies = iter(['{"question": "cut off', '{"question": "How many smokers?"}'])
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def chat(self, *args, **kwargs):
+            return ChatResponse(content=next(replies))
+
+    monkeypatch.setattr(generation, "OllamaClient", FakeClient)
+
+    question, problems = generation.generate_question("sys", "prompt", 0, validate=lambda q: [])
+
+    assert (question, problems) == ("How many smokers?", [])

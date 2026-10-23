@@ -17,6 +17,7 @@ DEFAULT_CANDIDATES: Path = EVALS_DIR / "review" / "extraction_candidates.json"
 DEFAULT_OUTPUT: Path = EVALS_DIR / "extraction_cases.json"
 DECISIONS: frozenset[str] = frozenset({"keep", "discard"})
 FINAL_FIELDS: tuple[str, ...] = ("id", "question", "expected", "source", "style")
+OPTIONAL_FIELDS: tuple[str, ...] = ("stratum",)
 
 
 class ReviewIncompleteError(ValueError):
@@ -32,11 +33,14 @@ def finalize(candidates: list[dict]) -> list[dict]:
     undecided = [c["id"] for c in candidates if c.get("review") not in DECISIONS]
     if undecided:
         raise ReviewIncompleteError(f"Mark these as keep or discard first: {undecided}")
-    return [{k: c[k] for k in FINAL_FIELDS} for c in candidates if c["review"] == "keep"]
+    fields = FINAL_FIELDS + tuple(f for f in OPTIONAL_FIELDS if any(c.get(f) for c in candidates))
+    return [{k: c.get(k, "") for k in fields} for c in candidates if c["review"] == "keep"]
 
 
 def split_dev_test(cases: list[dict], seed: int = SEED) -> tuple[list[dict], list[dict]]:
-    """Half of each (expected, style) group goes to test; the brief's questions always do.
+    """Half of each (stratum, style) group goes to test; the brief's questions always do.
+
+    The stratum is the case's `stratum` field if set, otherwise its expected answer.
 
     Dev is for iterating on prompts; test is run once and reported.
     """
@@ -44,7 +48,7 @@ def split_dev_test(cases: list[dict], seed: int = SEED) -> tuple[list[dict], lis
     test = [case for case in cases if case["source"] == "brief"]
     for case in cases:
         if case["source"] != "brief":
-            groups[(str(case["expected"]), case["style"])].append(case)
+            groups[(case.get("stratum") or str(case["expected"]), case["style"])].append(case)
     rng = random.Random(seed)
     dev = []
     for key in sorted(groups):

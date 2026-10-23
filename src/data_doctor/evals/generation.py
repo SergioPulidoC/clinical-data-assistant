@@ -45,6 +45,7 @@ class Candidate:
     style: str
     review: str = "pending"
     auto_check_problems: list[str] = field(default_factory=list)
+    stratum: str = ""  # optional key for the dev/test split; defaults to `expected`
 
 
 def write_candidates(candidates: Sequence[Candidate], path: Path) -> None:
@@ -85,7 +86,11 @@ def generate_question(
             [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
             response_schema=QUESTION_SCHEMA,
         )
-        question = plain_punctuation(json.loads(response.content)["question"]).strip()
+        try:
+            question = plain_punctuation(json.loads(response.content)["question"]).strip()
+        except (json.JSONDecodeError, KeyError, TypeError):
+            question, problems = "", ["generator reply was not valid JSON"]
+            continue
         problems = validate(question)
         if not problems:
             break
