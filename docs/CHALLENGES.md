@@ -285,3 +285,72 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   harmless issue (tuples vs lists in the comparison).
 - **Fix.** Random draws now happen in a fixed order for every case type, and new cases are
   appended without touching reviewed ones. The replay check confirmed 34 of 34 identical.
+
+### Follow-up questions lost their context, then picked up the wrong context
+
+- **Problem.** To handle follow-ups, the agent first rewrites a message like "And how many of
+  those were readmitted?" into a standalone question. First, the model returned "those" questions
+  unchanged, treating them as standalone. After a prompt fix, it carried the previous answer's
+  count into the question ("How many of the 1,213 patients…"); the planner then dropped the
+  readmission condition, and the answer writer stated "1,213 were readmitted", which was wrong.
+  Our number check couldn't catch it, because 1,213 really was in the result: a correct number
+  attached to a wrong claim.
+- **How we found it.** Running the brief's questions plus a follow-up through the full agent.
+- **Fix.** The prompt now says which words make a message depend on the conversation. A prompt
+  rule against copying results didn't work, so the structure changed instead: the rewrite step
+  only sees the user's own messages, never the assistant's answers, so it can't copy a result.
+- **Evidence.** The follow-up now becomes "How many patients older than 60 who smoke were
+  readmitted?" and returns 440, with all three conditions in the answer's description.
+- **Limitation.** The number check proves every number comes from the result, not that the
+  sentence around it is right. The code-written description under every table answer is what
+  lets the user catch a wrong claim.
+
+### The follow-up rewrite reworded what the user typed
+
+- **Problem.** "Predict ALT for a 18yo woman with a bmi of 20.4", asked mid-conversation, was
+  "tidied up" by the follow-up rewrite into "18-year-old". Extraction quoted "18-year-old" as
+  evidence, and the evidence check rejected it because the user never typed those words. Each
+  safeguard worked; the rewrite had changed the user's words.
+- **How we found it.** Testing the terminal chat by hand.
+- **Fix.** A prompt rule to keep the user's words made the model stop resolving real follow-ups
+  ("those" came back unchanged), so code now decides whether a rewrite is needed: only messages
+  with words that point back (those, them, her, what about, what if…) are rewritten. Every other
+  message goes through exactly as typed, with no LLM call.
+- **Still open at the time.** Rewrites of real follow-ups could still drop a condition or keep an
+  old value next to a new one; see the next entry.
+
+### Decimal commas were not understood
+
+- **Problem.** "a bmi of 21,3" (the decimal comma used in Spanish and most of Europe) lost its
+  BMI: the model read 21.3 correctly, but the evidence check's number parser only knew decimal
+  points, saw "21" and "3", and rejected the value. The answer then assumed a typical BMI.
+- **How we found it.** Testing the terminal chat by hand.
+- **Fix.** One shared number parser reads both conventions: a single comma not followed by
+  exactly three digits is a decimal comma ("21,3"), groups of three are thousands ("1,213"), and
+  when both marks appear the last one is the decimal mark ("1.213,5", "1,213.5"). The evidence
+  check and the table answer's number check both use it.
+
+### Rewriting follow-ups with an LLM was too brittle, so code merges them
+
+- **Problem.** "how many of those are women?" after "Give me the number of patients with a COPD of
+  D" answered "5,072 of those are women": all women, with a sentence claiming "of those". The
+  rewrite step returned the message unchanged in every run; it worked when the first question
+  said "COPD class D" but not "a COPD of D". An LLM rewrite of free text depends on how casually
+  the user phrased the first question.
+- **How we found it.** Testing the terminal chat by hand.
+- **Fix.** The agent already knows exactly what it computed last time, so follow-ups no longer go
+  through a text rewrite. For a message that refers back:
+  - after a table answer, the planner reads only the new message, and code merges its filters
+    with the previous query's (a new filter on the same column replaces the old one, so "what
+    about men?" swaps the sex);
+  - after a prediction, only the new facts are extracted, and code lets them override the
+    previous patient's facts ("what if her BMI were 31?"); the previous model is reused unless
+    the message names the other one;
+  - the follow-up goes to the same tool as before, with no routing step.
+  The LLM rewrite remains only for other follow-ups, and when it fails (returns the message
+  unchanged, even after a retry), the user gets a clarifying question instead of an answer.
+  The answer writer must also name the group as the query defines it, so it can't claim "of
+  those" for a query without the earlier conditions.
+- **Evidence.** In one conversation, "those women", "show them by diet quality as a chart",
+  "what about men?", "what if her bmi were 31?" and "and her COPD?" were all answered correctly,
+  each with the merged conditions in its description.
