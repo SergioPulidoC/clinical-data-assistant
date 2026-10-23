@@ -1,0 +1,88 @@
+"""Write short answers from tool results, and check in code that no number was invented."""
+
+from data_doctor.agent.evidence import numbers_in
+from data_doctor.llm.base import LLMClient
+from data_doctor.tools.query_engine import QueryResult
+
+TABLE_ANSWER_PROMPT = """You answer a clinical analyst's question from a query result that \
+code has already computed. Write 1 to 3 plain sentences that answer the question directly.
+Rules:
+- Use only numbers that appear in the result. Never calculate new numbers.
+- A "share" is a fraction; you may write it as a percentage (0.296 -> 29.6%).
+- Name the group of patients exactly as the result's description defines it (its conditions), \
+not as the question words it. If the question mentions a condition the description doesn't \
+include, don't claim it.
+- Don't describe how the query was built; that is shown separately."""
+
+OTHER_PROMPT = """You are Data Doctor, an AI health assistant for clinical analysts. You can: \
+answer questions about the hospital's patient table (counts, averages, comparisons, charts), \
+predict a patient's COPD class or ALT level, and search clinical notes. Reply briefly and \
+politely. You don't have tools for anything else (calendars, email, passwords, hospital \
+logistics), so say so when asked and point to what you can do."""
+
+
+def write_table_answer(client: LLMClient, question: str, result: QueryResult) -> str:
+    """The model's summary of the result, or a code-written one if it used an unknown number."""
+    response = client.chat(
+        [
+            {"role": "system", "content": TABLE_ANSWER_PROMPT},
+            {
+                "role": "user",
+                "content": f"Question: {question}\n\nResult ({result.description}):\n"
+                f"{result.table.to_string(index=False)}",
+            },
+        ]
+    )
+    text = response.content.strip()
+    if text and not unsupported_numbers(text, result, question):
+        return text
+    return fallback_table_answer(result)
+
+
+def unsupported_numbers(text: str, result: QueryResult, question: str) -> list[float]:
+    """Numbers in the text that don't appear in the result or the question."""
+    allowed = _allowed_numbers(result, question)
+    return [
+        number
+        for number in numbers_in(text)
+        if not any(_matches(number, value) for value in allowed)
+    ]
+
+
+def fallback_table_answer(result: QueryResult) -> str:
+    """A plain answer written by code, used when the model's text can't be trusted.
+
+    Multi-row results aren't repeated in the text: whoever displays the answer shows the table.
+    """
+    table = result.table
+    if len(table) == 1 and len(table.columns) == 1:
+        column = table.columns[0]
+        value = table.iloc[0, 0]
+        shown = f"{value:.1%}" if column == "share" else f"{value:,}"
+        return f"The {column} is {shown}."
+    return "Here is the result, computed from the patient table:"
+
+
+def write_other_reply(client: LLMClient, message: str) -> str:
+    """A short reply for messages that aren't about patients or medicine."""
+    response = client.chat(
+        [{"role": "system", "content": OTHER_PROMPT}, {"role": "user", "content": message}]
+    )
+    return response.content.strip()
+
+
+def _allowed_numbers(result: QueryResult, question: str) -> list[float]:
+    numbers = [float(result.matched), float(result.total)]
+    numbers += numbers_in(question)
+    for column in result.table.columns:
+        for value in result.table[column]:
+            if isinstance(value, int | float) and value == value:  # skip NaN
+                numbers.append(float(value))
+                if column == "share":
+                    numbers.append(float(value) * 100)
+    return numbers
+
+
+def _matches(written: float, value: float) -> bool:
+    """Equal up to the rounding a writer would reasonably apply."""
+    return abs(written - value) <= max(0.051, abs(value) * 0.005)

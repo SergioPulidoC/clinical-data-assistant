@@ -1,0 +1,343 @@
+import json
+from collections.abc import Sequence
+
+import pandas as pd
+import pytest
+
+from data_doctor.agent.agent import (
+    CLARIFICATION_SOURCE,
+    DOCUMENTS_PENDING,
+    QUERY_FAILED,
+    UNRESOLVED_FOLLOW_UP,
+    Agent,
+)
+from data_doctor.agent.answer_writer import (
+    fallback_table_answer,
+    unsupported_numbers,
+    write_table_answer,
+)
+from data_doctor.agent.conversation import refers_back, standalone_question, user_words
+from data_doctor.agent.extraction import Extraction
+from data_doctor.agent.prediction import (
+    CLARIFY_TARGET,
+    answer_prediction,
+    format_prediction,
+    merge_extractions,
+    requested_targets,
+)
+from data_doctor.agent.router import Route
+from data_doctor.data.coercion import coerce_to_schema
+from data_doctor.data.schema import ALT_TARGET, COPD_TARGET
+from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
+from data_doctor.models.predictor import Prediction
+from data_doctor.tools.query_engine import QueryResult
+from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec, merge_follow_up
+from data_doctor.tools.table_schema import patient_table_schema
+
+
+class ScriptedLLM(LLMClient):
+    """Replies with the given contents in order; fails the test if asked once too often."""
+
+    def __init__(self, *replies: str) -> None:
+        self.replies = list(replies)
+        self.calls = 0
+
+    def chat(
+        self,
+        messages: Sequence[Message],
+        tools: Sequence[JsonSchema] | None = None,
+        response_schema: JsonSchema | None = None,
+    ) -> ChatResponse:
+        self.calls += 1
+        assert self.replies, "the LLM was called more times than scripted"
+        return ChatResponse(content=self.replies.pop(0))
+
+
+def route(name: str) -> str:
+    return json.dumps({"route": name})
+
+
+def query_result(table: pd.DataFrame, matched: int = 2961) -> QueryResult:
+    return QueryResult(table=table, matched=matched, total=10000, description="", chart=False)
+
+
+# --- answer writer ---------------------------------------------------------------------------
+
+
+def test_numbers_from_the_result_question_and_percentages_are_supported():
+    result = query_result(pd.DataFrame({"share": [0.2961]}))
+
+    assert (
+        unsupported_numbers("29.6% of the 10,000 patients over 40 smoke", result, "over 40?") == []
+    )
+
+
+def test_invented_numbers_are_caught():
+    result = query_result(pd.DataFrame({"count": [2961]}))
+
+    assert unsupported_numbers("There are 3,100 smokers", result, "How many smokers?") == [3100.0]
+
+
+def test_an_invented_number_falls_back_to_a_code_written_answer():
+    result = query_result(pd.DataFrame({"count": [2961]}))
+    llm = ScriptedLLM("There are about 3,000 smokers.")
+
+    assert write_table_answer(llm, "How many smokers?", result) == "The count is 2,961."
+
+
+def test_fallback_formats_shares_as_percentages():
+    assert fallback_table_answer(query_result(pd.DataFrame({"share": [0.2961]}))) == (
+        "The share is 29.6%."
+    )
+
+
+# --- conversation ----------------------------------------------------------------------------
+
+
+def test_without_history_the_message_is_used_as_is_and_no_llm_call_is_made():
+    llm = ScriptedLLM()
+
+    assert standalone_question(llm, [], "How many smokers?") == "How many smokers?"
+    assert llm.calls == 0
+
+
+def test_a_broken_rewrite_falls_back_to_the_original_message():
+    history = [{"role": "user", "content": "How many smokers?"}]
+
+    assert standalone_question(ScriptedLLM("oops"), history, "and women?") == "and women?"
+
+
+def test_evidence_text_is_everything_the_user_typed():
+    history = [
+        {"role": "user", "content": "A 55 year old man"},
+        {"role": "assistant", "content": "Noted."},
+    ]
+
+    assert user_words(history, "predict ALT, BMI 31") == "A 55 year old man\npredict ALT, BMI 31"
+
+
+# --- prediction ------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("question", "targets"),
+    [
+        ("Predict COPD for a smoker", [COPD_TARGET]),
+        ("expected alanine_aminotransferases for a woman", [ALT_TARGET]),
+        ("COPD class and ALT level for pt 52yo", [COPD_TARGET, ALT_TARGET]),
+        ("Predict something for a 50 year old", []),
+        ("Is this patient's salt intake high?", []),  # "alt" must be a whole word
+    ],
+)
+def test_targets_are_detected_from_the_words(question, targets):
+    assert requested_targets(question) == targets
+
+
+def test_no_target_asks_which_one_without_calling_the_llm():
+    llm = ScriptedLLM()
+
+    answer = answer_prediction(llm, predictor=None, question="Predict for a 50 year old")
+
+    assert answer.text == CLARIFY_TARGET
+    assert llm.calls == 0
+
+
+def test_prediction_answer_is_written_by_code_with_every_assumption():
+    prediction = Prediction(
+        target=ALT_TARGET,
+        value=26.9,
+        probabilities=None,
+        used_inputs={},
+        assumed={"bmi": 26.9},
+        ignored={"age": 44, "sex": "Female"},
+        out_of_range={},
+    )
+    extraction = Extraction(values={"age": 44}, evidence={"age": "44 years"}, rejected={})
+
+    text = format_prediction(prediction, extraction)
+
+    assert text.startswith("Predicted ALT: 26.90.")
+    assert "Assumed (typical values, since you didn't give them): bmi = 26.9." in text
+    assert "Not used by this model, so they don't change the result: age, sex." in text
+    assert "almost entirely determined by BMI" in text
+
+
+def test_copd_headline_ranks_the_classes():
+    prediction = Prediction(
+        target=COPD_TARGET,
+        value=None,
+        probabilities={"A": 0.4, "B": 0.3, "C": 0.07, "D": 0.23},
+        used_inputs={"age": 55},
+        assumed={},
+        ignored={},
+        out_of_range={},
+    )
+    extraction = Extraction(values={"age": 55}, evidence={"age": "55 year old"}, rejected={})
+
+    text = format_prediction(prediction, extraction)
+
+    assert (
+        text.splitlines()[0] == "Predicted COPD class: most likely A (A 40%, B 30%, D 23%, C 7%)."
+    )
+    assert "age = 55 (from '55 year old')" in text
+
+
+# --- the agent -------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def patients() -> pd.DataFrame:
+    rows = [{"smoker": "Yes", "age": 70}, {"smoker": "No", "age": 30}, {"smoker": "Yes", "age": 50}]
+    return coerce_to_schema(pd.DataFrame(rows))
+
+
+def agent(llm: LLMClient, patients: pd.DataFrame) -> Agent:
+    return Agent(llm, predictor=None, patients=patients, table=patient_table_schema())
+
+
+def test_table_questions_are_computed_by_code_and_labelled(patients):
+    spec = {
+        "conditions": ["smokers"],
+        "filters": [{"column": "smoker", "op": "==", "value": "Yes"}],
+        "group_by": [],
+        "metric": "count",
+        "targets": [],
+    }
+    llm = ScriptedLLM(route("table"), json.dumps(spec), "There are 2 smokers.")
+
+    answer = agent(llm, patients).answer("How many smokers?")
+
+    assert answer.route is Route.TABLE
+    assert answer.text == "There are 2 smokers."
+    assert answer.query.table["count"].item() == 2
+    assert "Patients where smoker == Yes (2 of 3); count." in answer.source
+
+
+def test_an_unusable_query_gets_a_rephrase_request(patients):
+    llm = ScriptedLLM(route("table"), "not a spec")
+
+    answer = agent(llm, patients).answer("How many?")
+
+    assert answer.text == QUERY_FAILED
+
+
+def test_documents_questions_get_the_placeholder_until_step_6(patients):
+    answer = agent(ScriptedLLM(route("documents")), patients).answer("Heart attack meds?")
+
+    assert answer.route is Route.DOCUMENTS
+    assert answer.text == DOCUMENTS_PENDING
+
+
+def test_the_rewrite_never_sees_the_assistants_answers():
+    class Recorder(ScriptedLLM):
+        def chat(self, messages, tools=None, response_schema=None):
+            self.seen = messages[-1]["content"]
+            return super().chat(messages, tools, response_schema)
+
+    history = [
+        {"role": "user", "content": "How many smokers over 60?"},
+        {"role": "assistant", "content": "There are 1,213."},
+    ]
+    llm = Recorder(json.dumps({"question": "How many smokers over 60 were readmitted?"}))
+
+    standalone_question(llm, history, "and of those, readmitted?")
+
+    assert "How many smokers over 60?" in llm.seen
+    assert "1,213" not in llm.seen
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("And how many of those were readmitted?", True),
+        ("what about women?", True),
+        ("what if her bmi were 31?", True),
+        ("Show them by diet quality as a chart", True),
+        ("Ok, so can you predict ALT for a 18yo woman with a bmi of 20.4?", False),
+        ("Predict COPD for a 52 yo smkr, 3 meds", False),
+    ],
+)
+def test_only_messages_that_refer_back_are_rewritten(message, expected):
+    assert refers_back(message) is expected
+
+
+def test_standalone_messages_keep_the_users_exact_words_without_an_llm_call():
+    llm = ScriptedLLM()
+    history = [{"role": "user", "content": "How many smokers?"}]
+    message = "Predict ALT for a 18yo woman with a bmi of 20.4"
+
+    assert standalone_question(llm, history, message) == message
+    assert llm.calls == 0
+
+
+# --- follow-ups merged by code ---------------------------------------------------------------
+
+
+def test_a_follow_up_keeps_the_previous_filters_and_replaces_same_column_ones():
+    previous = QuerySpec(
+        "count", filters=(Filter("chronic_obstructive_pulmonary_disease", "==", "D"),
+                          Filter("sex", "==", "Female"))
+    )  # fmt: skip
+    follow_up = QuerySpec("count", filters=(Filter("sex", "==", "Male"),))
+
+    merged = merge_follow_up(previous, follow_up)
+
+    assert merged.filters == (
+        Filter("chronic_obstructive_pulmonary_disease", "==", "D"),
+        Filter("sex", "==", "Male"),
+    )
+
+
+def test_the_follow_up_decides_what_to_compute_about_those_patients():
+    previous = QuerySpec("count", filters=(Filter("smoker", "==", "Yes"),))
+    follow_up = QuerySpec("count", group_by=(Grouping("diet_quality"),), chart=True)
+
+    merged = merge_follow_up(previous, follow_up)
+
+    assert merged.group_by == (Grouping("diet_quality"),)
+    assert merged.chart is True
+    assert merged.filters == (Filter("smoker", "==", "Yes"),)
+
+
+def test_new_patient_facts_override_the_previous_ones():
+    previous = Extraction(
+        values={"age": 44, "bmi": 27.1}, evidence={"age": "44yo", "bmi": "bmi 27.1"}, rejected={}
+    )
+    new = Extraction(values={"bmi": 31}, evidence={"bmi": "were 31"}, rejected={"age": "x"})
+
+    merged = merge_extractions(previous, new)
+
+    assert merged.values == {"age": 44, "bmi": 31}
+    assert merged.evidence["bmi"] == "were 31"
+    assert merged.rejected == {}  # age is known from before, so it isn't "not given"
+
+
+def test_a_table_follow_up_is_planned_alone_and_merged_without_routing(patients):
+    first = json.dumps(
+        {"conditions": [], "filters": [{"column": "smoker", "op": "==", "value": "Yes"}],
+         "group_by": [], "metric": "count", "targets": []}
+    )  # fmt: skip
+    follow = json.dumps(
+        {"conditions": [], "filters": [{"column": "age", "op": ">", "value": 60}],
+         "group_by": [], "metric": "count", "targets": []}
+    )  # fmt: skip
+    llm = ScriptedLLM(route("table"), first, "There are 2.", follow, "1 of them is over 60.")
+    data_doctor = agent(llm, patients)
+
+    previous = data_doctor.answer("How many smokers?")
+    answer = data_doctor.answer("how many of those are over 60?", previous=previous)
+
+    assert "smoker == Yes and age > 60 (1 of 3)" in answer.source
+    assert "about the previous patients: smoker == Yes" in answer.question
+    assert llm.calls == 5  # no router call and no rewrite for the follow-up
+
+
+def test_a_follow_up_without_a_previous_answer_that_cant_be_resolved_asks_the_user(patients):
+    history = [{"role": "user", "content": "How many smokers?"}]
+    unchanged = json.dumps({"question": "how many of those are women?"})
+    llm = ScriptedLLM(unchanged, unchanged)
+
+    answer = agent(llm, patients).answer("how many of those are women?", history)
+
+    assert answer.text == UNRESOLVED_FOLLOW_UP
+    assert answer.source == CLARIFICATION_SOURCE
