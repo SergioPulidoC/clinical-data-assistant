@@ -40,3 +40,31 @@ def test_binary_features_do_not_need_digits():
     question = "a man who wasn't readmitted"
 
     assert check_evidence(question, "readmitted", 0, "wasn't readmitted") is None
+
+
+def test_non_breaking_hyphens_match_plain_ones():
+    question = "a low\u2011income patient"
+
+    assert check_evidence(question, "income_bracket", "Low", "low-income") is None
+
+
+@pytest.mark.parametrize("decade", ["in his 40s", "in his 40's"])
+def test_decades_are_not_exact_ages(decade):
+    question = f"A patient {decade} who smokes."
+
+    assert "does not appear" in check_evidence(question, "age", 40, decade)
+
+
+@pytest.mark.parametrize("evidence", ["no med", "none"])
+def test_no_and_none_count_as_zero(evidence):
+    question = "Pt takes no med. Prior meds: none."
+
+    assert check_evidence(question, "medication_count", 0, evidence) is None
+    assert "does not appear" in check_evidence(question, "medication_count", 2, evidence)
+
+
+def test_numbers_next_to_units_still_count():
+    question = "BMI 27.5, glucose 140mg, 3 meds"
+
+    assert check_evidence(question, "last_lab_glucose", 140, "glucose 140mg") is None
+    assert check_evidence(question, "medication_count", 3, "3 meds") is None

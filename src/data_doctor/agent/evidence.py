@@ -15,19 +15,33 @@ _TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ni
 WORD_NUMBERS: dict[str, int] = {word: n for n, word in enumerate(_UNITS)} | {
     word: 20 + 10 * i for i, word in enumerate(_TENS)
 }
+# "no meds", "none" mean a count of zero.
+ZERO_WORDS: frozenset[str] = frozenset({"no", "none"})
+
+# A number, unless it names a decade ("40s", "40's"): "in his 40s" is not an age of 40.
+_EXACT_NUMBER = re.compile(r"\d+(?:\.\d+)?(?!\d)(?!'?s\b)")
+
+
+# Typographic quotes, and every hyphen/dash variant (incl. the non-breaking hyphen U+2011).
+_PLAIN_PUNCTUATION = str.maketrans("‘’“”‐‑‒–—−", "''\"\"------")
+
+
+def plain_punctuation(text: str) -> str:
+    """Replace typographic quotes and dashes with the plain ASCII characters people type."""
+    return text.translate(_PLAIN_PUNCTUATION)
 
 
 def normalize(text: str) -> str:
     """Lowercase, unify quotes and dashes, and collapse whitespace."""
-    text = text.lower().translate(str.maketrans("‘’“”–—", "''\"\"--"))
-    return re.sub(r"\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", plain_punctuation(text).lower()).strip()
 
 
 def check_evidence(question: str, feature: str, value: object, evidence: str) -> str | None:
     """Return why the evidence fails, or None if it supports the value.
 
     The evidence must appear in the question. For numeric features, the value itself must also
-    appear in the evidence, as digits or as words ("five", "seventy-two").
+    appear in the evidence, as digits or as words ("five", "seventy-two", "no" for zero).
+    Decades ("40s") never count as an exact number.
     """
     quote = normalize(evidence).strip(" .,;:!?\"'")
     if not quote:
@@ -40,8 +54,9 @@ def check_evidence(question: str, feature: str, value: object, evidence: str) ->
 
 
 def _mentions_number(text: str, value: float) -> bool:
-    digits = [float(n) for n in re.findall(r"\d+(?:\.\d+)?", text)]
-    return any(abs(n - value) < 1e-9 for n in digits + _word_numbers(text))
+    digits = [float(n) for n in _EXACT_NUMBER.findall(text)]
+    zeros = [0.0] if ZERO_WORDS & set(re.findall(r"[a-z]+", text)) else []
+    return any(abs(n - value) < 1e-9 for n in digits + _word_numbers(text) + zeros)
 
 
 def _word_numbers(text: str) -> list[float]:
