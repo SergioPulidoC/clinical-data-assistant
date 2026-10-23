@@ -156,6 +156,17 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **How we found it.** A unit test written for exactly that case failed.
 - **Fix.** Compound number words count only as the full number.
 
+### Our first test set overlapped with the prompt
+
+- **Problem.** The same author wrote the extraction prompt and the 30 test questions, and they
+  share wording ("athlete", "sedentary", "low-income", "university degree"…). That's like grading
+  a student on the examples from their study notes, so the 96.7% exact-match score is optimistic.
+- **How we found it.** Questioning how "gold" a gold standard written by the system's own author is.
+- **Fix.** Eval sets are rebuilt in three layers: the brief's own questions (not written by us) as a
+  real gold anchor; questions generated *from the label* by a different model than the one being
+  evaluated; and a human review of every generated question. No eval question may reuse wording
+  from the prompts. The original set was replaced.
+
 ### Typos in the question
 
 - **Problem.** Users make typos, and the evidence check compares against their exact words.
