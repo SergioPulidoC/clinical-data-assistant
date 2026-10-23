@@ -1,0 +1,597 @@
+[
+  {
+    "id": "brief_copd",
+    "question": "What is the predicted value for chronic_obstructive_pulmonary_disease for a 55 year old male with a BMI of 27.5, who takes 3 medications, doesn't exercise, and has poor diet quality?",
+    "expected": {
+      "age": 55,
+      "sex": "Male",
+      "bmi": 27.5,
+      "medication_count": 3,
+      "exercise_frequency": "None",
+      "diet_quality": "Poor"
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "brief_alt",
+    "question": "What is the predicted value for alanine_aminotransferases for a woman at 44 years, that has been in hospital for 5 days, readmitted, an athlete who lives in the centre of the city?",
+    "expected": {
+      "age": 44,
+      "sex": "Female",
+      "days_hospitalized": 5,
+      "readmitted": 1,
+      "exercise_frequency": "High",
+      "urban": 1
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_00",
+    "question": "Can you predict COPD for a 56-year-old patient with a higher-education degree, who has been in the hospital for 7 days, has diagnosis code D4, and a latest glucose result of 109.0?",
+    "expected": {
+      "education_level": "Tertiary",
+      "days_hospitalized": 7,
+      "age": 56,
+      "diagnosis_code": "D4",
+      "last_lab_glucose": 109.0
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_01",
+    "question": "Could you predict the patient's ALT level given that their most recent glucose reading is 85.0, their BMI is 18.3, and they have a diagnosis code of D3?",
+    "expected": {
+      "last_lab_glucose": 85.0,
+      "bmi": 18.3,
+      "diagnosis_code": "D3"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_02",
+    "question": "Could the patient, a man with a high income, no formal schooling, medium physical activity, BMI of 27.3, and diagnosis code D1, have COPD?",
+    "expected": {
+      "income_bracket": "High",
+      "education_level": "None",
+      "exercise_frequency": "Moderate",
+      "bmi": 27.3,
+      "diagnosis_code": "D1",
+      "sex": "Male"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_03",
+    "question": "What is the predicted ALT level for a patient who is taking 7 medications, engages in very high physical activity, eats well, currently smokes, and has a latest glucose result of 77.0?",
+    "expected": {
+      "medication_count": 7,
+      "exercise_frequency": "High",
+      "diet_quality": "Good",
+      "smoker": "Yes",
+      "last_lab_glucose": 77.0
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_04",
+    "question": "Could you predict whether a 60-year-old woman with an albumin/globulin ratio of 0.65, a high income, who has been hospitalized for 6 days and lives far from any city, has COPD?",
+    "expected": {
+      "albumin_globulin_ratio": 0.65,
+      "age": 60,
+      "sex": "Female",
+      "income_bracket": "High",
+      "days_hospitalized": 6,
+      "urban": 0
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_05",
+    "question": "What is the predicted ALT level for a patient whose albumin/globulin ratio is 0.31, who only gets physically active on odd occasions, and who currently smokes?",
+    "expected": {
+      "albumin_globulin_ratio": 0.31,
+      "exercise_frequency": "Low",
+      "smoker": "Yes"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_06",
+    "question": "Could you predict the likelihood of COPD for a male patient who is currently taking just one medication?",
+    "expected": {
+      "sex": "Male",
+      "medication_count": 1
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [
+      "number 1 for medication_count is missing"
+    ]
+  },
+  {
+    "id": "typical_07",
+    "question": "What is the predicted ALT for a man who has a latest glucose result of 130.0, a diagnosis code of D5, and a low income?",
+    "expected": {
+      "last_lab_glucose": 130.0,
+      "diagnosis_code": "D5",
+      "income_bracket": "Low",
+      "sex": "Male"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_08",
+    "question": "Could you predict whether this woman, who has a moderate level of physical activity, completed only primary school, has been hospitalized for 4 days, and is taking 2 medications, has COPD?",
+    "expected": {
+      "sex": "Female",
+      "exercise_frequency": "Moderate",
+      "education_level": "Primary",
+      "days_hospitalized": 4,
+      "medication_count": 2
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_09",
+    "question": "Can you predict the patient's ALT level given that they have a moderate amount of physical activity and follow a normal, ordinary diet?",
+    "expected": {
+      "exercise_frequency": "Moderate",
+      "diet_quality": "Average"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_10",
+    "question": "Can you predict whether this patient, a woman who has a poor diet, might have COPD?",
+    "expected": {
+      "sex": "Female",
+      "diet_quality": "Poor"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_11",
+    "question": "Could you predict the ALT level for a male patient who lives in a large city?",
+    "expected": {
+      "urban": 1,
+      "sex": "Male"
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_12",
+    "question": "Can you predict whether this patient has COPD, given that they finished secondary school, currently smoke, live in a large city, eat well, maintain a medium level of physical activity, and have been in the hospital for 2 days?",
+    "expected": {
+      "education_level": "Secondary",
+      "smoker": "Yes",
+      "urban": 1,
+      "diet_quality": "Good",
+      "exercise_frequency": "Moderate",
+      "days_hospitalized": 2
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "typical_13",
+    "question": "What is the predicted ALT level for a woman who engages in moderate physical activity, was not readmitted, and has an albumin/globulin ratio of 0.11?",
+    "expected": {
+      "exercise_frequency": "Moderate",
+      "sex": "Female",
+      "readmitted": 0,
+      "albumin_globulin_ratio": 0.11
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_00",
+    "question": "P predict COPD? Pt: 45yo female, middl income, smokes 10 cig/day, no med, wheezes, dyspnea, no hx COPD",
+    "expected": {
+      "age": 45,
+      "sex": "Female",
+      "income_bracket": "Middle",
+      "smoker": "Yes",
+      "medication_count": 0
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [
+      "number 0 for medication_count is missing"
+    ]
+  },
+  {
+    "id": "clinician_01",
+    "question": "pt, only finished primary school, BMI 17.1, predict ALT?",
+    "expected": {
+      "education_level": "Primary",
+      "bmi": 17.1
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_02",
+    "question": "pt male 32 yo, eats badly, no phys act, glucose 140, albumin/globulin 0.45 - predict COPD?",
+    "expected": {
+      "diet_quality": "Poor",
+      "last_lab_glucose": 140.0,
+      "exercise_frequency": "None",
+      "albumin_globulin_ratio": 0.45,
+      "sex": "Male",
+      "age": 32
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_03",
+    "question": "Pt 41 yo, only active on odd occassion, what's ALT?",
+    "expected": {
+      "exercise_frequency": "Low",
+      "age": 41
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_04",
+    "question": "Predict COPD? Pt not readmitted, non-smk?",
+    "expected": {
+      "readmitted": 0,
+      "smoker": "No"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_05",
+    "question": "Predict ALT for pt: 2 days in hospital, mediu physical activity, male, Dx D4, only finished primary school, does not smk.",
+    "expected": {
+      "days_hospitalized": 2,
+      "exercise_frequency": "Moderate",
+      "sex": "Male",
+      "diagnosis_code": "D4",
+      "education_level": "Primary",
+      "smoker": "No"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_06",
+    "question": "Predict COPD for pt who was readmitted, 63 yo, very high physical activity, female, 12-day stay, does not smoke. Also?",
+    "expected": {
+      "readmitted": 1,
+      "age": 63,
+      "exercise_frequency": "High",
+      "sex": "Female",
+      "days_hospitalized": 12,
+      "smoker": "No"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_07",
+    "question": "Need ALT pred for pt, only finshd primary school, bad diet?",
+    "expected": {
+      "education_level": "Primary",
+      "diet_quality": "Poor"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_08",
+    "question": "Predict COPD? 171 glucose, D2 diag, female, super activiy.",
+    "expected": {
+      "last_lab_glucose": 171.0,
+      "diagnosis_code": "D2",
+      "sex": "Female",
+      "exercise_frequency": "High"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_09",
+    "question": "Need ALT prediction for pt with A/G ratio 0.42, moderate exercise, last glucose 87.0, D1 Dx, ordinary diet?",
+    "expected": {
+      "albumin_globulin_ratio": 0.42,
+      "exercise_frequency": "Moderate",
+      "last_lab_glucose": 87.0,
+      "diagnosis_code": "D1",
+      "diet_quality": "Average"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_10",
+    "question": "Predict COPD for pt w/ 0 meds, high inc?",
+    "expected": {
+      "medication_count": 0,
+      "income_bracket": "High"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_11",
+    "question": "Yo, can u predict ALT for pt w/ BMI 24.5, smokes, finished secondary sch, not readmitted?",
+    "expected": {
+      "bmi": 24.5,
+      "smoker": "Yes",
+      "education_level": "Secondary",
+      "readmitted": 0
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_12",
+    "question": "Predict COPD for pt: has been in hospital for 2 days, low income, albumin/globulin ratio 0.64, eats well?",
+    "expected": {
+      "days_hospitalized": 2,
+      "income_bracket": "Low",
+      "albumin_globulin_ratio": 0.64,
+      "diet_quality": "Good"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "clinician_13",
+    "question": "Predict ALT for pt w/ BMI 26.8, currently smokes, lives far from city, eats ordinary diet?",
+    "expected": {
+      "bmi": 26.8,
+      "smoker": "Yes",
+      "urban": 0,
+      "diet_quality": "Average"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_income_hint_0",
+    "question": "Could the patient, a 51-year-old who works as a senior consultant at a prestigious firm and lives in a spacious townhouse, develop COPD, given that they are only physically active on the odd occasions, have been hospitalized for 8 days, and eat poorly?",
+    "expected": {
+      "exercise_frequency": "Low",
+      "days_hospitalized": 8,
+      "diet_quality": "Poor",
+      "age": 51
+    },
+    "source": "generated",
+    "style": "trap:income_hint",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_income_hint_1",
+    "question": "Could you predict the ALT level for a patient who is a senior executive living in a penthouse in a large city, has a BMI of 37.8, was not readmitted, and has a latest glucose result of 167.0?",
+    "expected": {
+      "bmi": 37.8,
+      "readmitted": 0,
+      "last_lab_glucose": 167.0,
+      "urban": 1
+    },
+    "source": "generated",
+    "style": "trap:income_hint",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_disease_name_0",
+    "question": "Could you predict the likelihood of COPD for a 28-year-old patient who is currently taking six medications and has a recent glucose level of 91.0?",
+    "expected": {
+      "medication_count": 6,
+      "last_lab_glucose": 91.0,
+      "age": 28
+    },
+    "source": "generated",
+    "style": "trap:disease_name",
+    "review": "keep",
+    "auto_check_problems": [
+      "number 6 for medication_count is missing"
+    ]
+  },
+  {
+    "id": "trap_disease_name_1",
+    "question": "What is the predicted ALT level for an 18-year-old patient with a BMI of 26.0, who has type 2 diabetes, has not been readmitted, and has a low income?",
+    "expected": {
+      "bmi": 26.0,
+      "age": 18,
+      "readmitted": 0,
+      "income_bracket": "Low"
+    },
+    "source": "generated",
+    "style": "trap:disease_name",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_vague_age_0",
+    "question": "Could you predict whether a woman who lives in a remote farming area, earns a low income, and only gets physically active on rare occasions, is likely to have COPD? She appears to be in her 60s.",
+    "expected": {
+      "urban": 0,
+      "sex": "Female",
+      "income_bracket": "Low",
+      "exercise_frequency": "Low"
+    },
+    "source": "generated",
+    "style": "trap:vague_age",
+    "review": "keep",
+    "auto_check_problems": [
+      "uses prompt wording 'rural'"
+    ]
+  },
+  {
+    "id": "trap_vague_age_1",
+    "question": "I need a prediction for this patient's ALT level. He is a middle-aged adult in his 40s, holds a graduate degree, smokes daily, and is only on one medication-what would his ALT likely be?",
+    "expected": {
+      "sex": "Male",
+      "medication_count": 1,
+      "education_level": "Tertiary",
+      "smoker": "Yes"
+    },
+    "source": "generated",
+    "style": "trap:vague_age",
+    "review": "keep",
+    "auto_check_problems": [
+      "number 1 for medication_count is missing"
+    ]
+  },
+  {
+    "id": "trap_weight_word_0",
+    "question": "What is the predicted risk of COPD for a 50-year-old woman who is on two medications, whose most recent glucose level is 142.0, and who has an average body weight?",
+    "expected": {
+      "sex": "Female",
+      "age": 50,
+      "medication_count": 2,
+      "last_lab_glucose": 142.0
+    },
+    "source": "generated",
+    "style": "trap:weight_word",
+    "review": "keep",
+    "auto_check_problems": [
+      "number 2 for medication_count is missing"
+    ]
+  },
+  {
+    "id": "trap_weight_word_1",
+    "question": "What is the predicted ALT level for a woman who has been hospitalized for 14 days, has a middle-income background, does not smoke, and has an average body weight?",
+    "expected": {
+      "income_bracket": "Middle",
+      "days_hospitalized": 14,
+      "sex": "Female",
+      "smoker": "No"
+    },
+    "source": "generated",
+    "style": "trap:weight_word",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_education_hint_0",
+    "question": "Could you predict the likelihood of COPD for a patient who is a software developer, currently smokes, and maintains a healthy diet?",
+    "expected": {
+      "smoker": "Yes",
+      "diet_quality": "Good"
+    },
+    "source": "generated",
+    "style": "trap:education_hint",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_education_hint_1",
+    "question": "What is the predicted ALT level for a 76-year-old patient who takes 9 medications, engages in very high levels of physical activity, and works as a senior engineer?",
+    "expected": {
+      "medication_count": 9,
+      "exercise_frequency": "High",
+      "age": 76
+    },
+    "source": "generated",
+    "style": "trap:education_hint",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_hidden_sex_0",
+    "question": "Based on the fact that the patient has not been readmitted, stayed in the hospital for 7 days, engages in medium physical activity, and does not smoke, what is the predicted likelihood of COPD for them?",
+    "expected": {
+      "readmitted": 0,
+      "days_hospitalized": 7,
+      "exercise_frequency": "Moderate",
+      "smoker": "No"
+    },
+    "source": "generated",
+    "style": "trap:hidden_sex",
+    "review": "keep",
+    "auto_check_problems": []
+  },
+  {
+    "id": "trap_hidden_sex_1",
+    "question": "What is the predicted ALT level for the patient who currently smokes and is taking 5 medications?",
+    "expected": {
+      "smoker": "Yes",
+      "medication_count": 5
+    },
+    "source": "generated",
+    "style": "trap:hidden_sex",
+    "review": "keep",
+    "auto_check_problems": []
+  }
+]
