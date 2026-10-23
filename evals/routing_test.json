@@ -1,0 +1,247 @@
+[
+  {
+    "id": "brief_predict_copd",
+    "question": "What is the predicted value for chronic_obstructive_pulmonary_disease for a 55 year old male with a BMI of 27.5, who takes 3 medications, doesn't exercise, and has poor diet quality?",
+    "expected": "prediction",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_predict_alt",
+    "question": "What is the predicted value for alanine_aminotransferases for a woman at 44 years, that has been in hospital for 5 days, readmitted, an athlete who lives in the centre of the city?",
+    "expected": "prediction",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_smokers",
+    "question": "How many smokers are in the dataset?",
+    "expected": "table",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_males_readmitted",
+    "question": "How many males older than 40 are readmitted?",
+    "expected": "table",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_heart_attack_meds",
+    "question": "What medications was the heart attack patient taking?",
+    "expected": "documents",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_five_medications",
+    "question": "How many patients were taking more than 5 medications?",
+    "expected": "table",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_allergy_symptoms",
+    "question": "What are the symptoms of seasonal allergies?",
+    "expected": "documents",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_diabetic_treatment",
+    "question": "Summarize the treatment plan for diabetic patients over 60.",
+    "expected": "documents",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "brief_lab_comparison",
+    "question": "Compare lab results across readmitted vs non-readmitted patients.",
+    "expected": "table",
+    "source": "brief",
+    "style": "brief"
+  },
+  {
+    "id": "documents_borderline_02",
+    "question": "Count patients where the clinical notes mention iron deficiency anemia",
+    "expected": "documents",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "documents_borderline_00",
+    "question": "Count patients whose clinical notes mention seasonal allergies.",
+    "expected": "documents",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "documents_clinician_00",
+    "question": "Yo, can u pls check pt's notes on gout? Any flares or meds? thanks",
+    "expected": "documents",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "documents_clinician_04",
+    "question": "PT hx of broken wrist? Any current pain or neuro deficits noted in notes?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "documents_typical_05",
+    "question": "Is it advisable to prescribe amoxicillin for a patient with a viral upper respiratory infection, or should a different antibiotic be considered?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "documents_typical_00",
+    "question": "What does the patient's clinical notes say about their hypothyroidism?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "documents_typical_04",
+    "question": "What do the clinical notes say about the patient's asthma history and current management?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "other_borderline_01",
+    "question": "I need to reset my work email password for the hospital portal-can you guide me through the process?",
+    "expected": "other",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "other_borderline_03",
+    "question": "What will be on the cafeteria menu this week?",
+    "expected": "other",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "other_clinician_01",
+    "question": "Weather update: temps up, 85°F, 70% RH. Brisk wind 10-15 mph. Rain 3% chance. Stay hydrated & wear SPF.",
+    "expected": "other",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "other_clinician_00",
+    "question": "Reset pw for my EMR acct, forgot the last char, need new one asap",
+    "expected": "other",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "other_typical_01",
+    "question": "Why did the scarecrow win an award?",
+    "expected": "other",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "other_typical_03",
+    "question": "What will be on the cafeteria menu tomorrow?",
+    "expected": "other",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_borderline_03",
+    "question": "What is the expected COPD risk level for a 38-year-old patient who finished only primary school and has an albumin/globulin ratio of 0.41?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "prediction_borderline_00",
+    "question": "What is the expected risk of COPD for a 30-year-old, non-smoker, high-income individual with a higher-education degree who follows an ordinary diet?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "prediction_clinician_04",
+    "question": "Estimate COPD class for pt 41 yo, phys active only on odd occasion. (Hx: none, no meds)",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "prediction_clinician_00",
+    "question": "Estimate COPD class for pt with low inc, D2 hx? 1yr followup.",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "prediction_typical_00",
+    "question": "What is the estimated ALT level for a patient with diagnosis code D3 and a latest glucose result of 148.0?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_typical_01",
+    "question": "What is the estimated ALT level for a patient who finished secondary school, has very high physical activity, and has a latest glucose result of 80.0?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_typical_02",
+    "question": "What is the estimated ALT level for a physically active patient on odd occasions only, non-smoker, with diagnosis code D1 and BMI of 30.7?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "table_borderline_01",
+    "question": "Which diagnosis code (D1, D2, D3, D4, or D5) occurs most frequently in the patient table?",
+    "expected": "table",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "table_borderline_03",
+    "question": "Compare ALT levels between male and female patients aged 18-89.",
+    "expected": "table",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "table_clinician_01",
+    "question": "Compare pt BMI, income braket and Dx between smokers vs non-smokers?",
+    "expected": "table",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "table_clinician_04",
+    "question": "PTs: give % shere by meds count, Alb/Glob ratio, ex level - need quick stats.",
+    "expected": "table",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "table_typical_03",
+    "question": "What is the average age of patients grouped by exercise level (none, low, moderate, high)?",
+    "expected": "table",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "table_typical_01",
+    "question": "Compare patients who are smokers versus non-smokers on the number of medications and sex distribution.",
+    "expected": "table",
+    "source": "generated",
+    "style": "typical"
+  }
+]

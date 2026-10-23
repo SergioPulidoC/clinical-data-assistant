@@ -199,3 +199,32 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   adds latency to short structured tasks. Two of them don't fit in 16 GB of GPU memory together.
 - **Fix.** Hidden reasoning is turned off for Qwen and set to "low" for gpt-oss (it can't be turned
   off). The evaluation unloads each model before loading the next.
+
+## 5. Routing and the agent
+
+### Generated questions invented values and lacked variety
+
+- **Problem.** Our first batch of generated routing questions used values the table doesn't have
+  ("COPD class III", "readmitted within 30 days", "keto diet"), repeated the same patient profile
+  over and over despite a high temperature, and mixed several requests in one message, which left
+  no single correct route.
+- **How we found it.** Reading the batch before handing it over for review.
+- **Fix.** Code now picks the concrete content of every question (table fields with their real
+  values, patient facts, note topics, off-topic subjects) and the generator only phrases it. Each
+  message is a single short request.
+- **Evidence.** The second batch needed only 3 discards and a handful of small edits out of 60.
+
+### "Other" became a catch-all
+
+- **Problem.** On the dev set, the router sent three documents questions to `other`: counting
+  patients by an ICD-10 code, counting chest X-rays, and asking for kidney-stone guidelines. Our
+  description of `other` started with "Anything else", which invited the model to use it whenever
+  a question didn't fit neatly.
+- **How we found it.** The acceptance criterion "no pair of routes confused more than twice"
+  failed, pointing at a systematic problem rather than noise.
+- **Fix.** `other` is now defined strictly (nothing about patients, health or medicine), and the
+  documents description covers clinical guidelines and counting patients by a condition, test or
+  procedure. No example questions were added, so nothing leaks into the eval.
+- **Evidence.** Dev went from 90.3% to 100%. The untouched test set, run once afterwards, scored
+  35/35 including all 9 brief questions. With 35 cases, the true error rate could still be up to
+  about 9% (95% upper bound), so we report "no errors on 35 held-out questions".

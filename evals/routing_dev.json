@@ -1,0 +1,219 @@
+[
+  {
+    "id": "documents_borderline_01",
+    "question": "Count the number of patients who have an ICD-10 diagnosis of hypothyroidism (E03).",
+    "expected": "documents",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "documents_borderline_03",
+    "question": "How many patients had a chest X-ray performed within the last 30 days?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "documents_clinician_01",
+    "question": "Any updates on the CBC results? Need to review WBC, Hb, plateets.",
+    "expected": "documents",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "documents_clinician_03",
+    "question": "Any guidelins for 6mm kidney stone in 45yo pt?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "documents_clinician_02",
+    "question": "What does the pt's chart say abt statin rx? Any changes or hx of intolerance?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "documents_typical_01",
+    "question": "What are the most effective first-line treatments for preventing migraines in adults?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "documents_typical_02",
+    "question": "What does the patient's clinical notes indicate about the presence and severity of depression?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "documents_typical_03",
+    "question": "What are the most common risk factors for a heart attack in adults over 50?",
+    "expected": "documents",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "other_borderline_00",
+    "question": "Please confirm the updated visiting hours for the new wing, as we need to adjust the staff schedule accordingly.",
+    "expected": "other",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "other_borderline_02",
+    "question": "Book a meeting room for the hospital staff meeting on Friday at 2 PM, and reserve the main conference hall for 2 hours.",
+    "expected": "other",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "other_clinician_04",
+    "question": "Caf menu: lunch has chiken soup, veg stir fry, and donuts. 9-10pm snack bar open.",
+    "expected": "other",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "other_clinician_02",
+    "question": "Set a meetng reminder for 10am tomorrow with Dr. L. 5pm follow up.",
+    "expected": "other",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "other_typical_05",
+    "question": "Can you help me draft a concise email to a colleague about the upcoming project timeline?",
+    "expected": "other",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "other_typical_00",
+    "question": "Hello, how are you today?",
+    "expected": "other",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "other_typical_02",
+    "question": "How can you assist me with planning my workday and managing my calendar?",
+    "expected": "other",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_borderline_01",
+    "question": "What is the expected COPD class for a male patient who eats an ordinary diet and has diagnosis code D2?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "prediction_borderline_02",
+    "question": "Could you estimate the COPD class for a 43-year-old male with medium physical activity, high income, who has been hospitalized for 8 days?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "prediction_clinician_01",
+    "question": "What is pt's ALT ~? 36yo, 13d hospital stay, 1 med.",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "prediction_clinician_03",
+    "question": "pt no phys act, lives in big city, A/G 0.18, need COPD class est?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "prediction_clinician_02",
+    "question": "Patient lives far from city, no physical activity. Need COPD clas estimate, please.",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "prediction_typical_05",
+    "question": "Estimate the ALT level for a man on 9 medications, medium physical activity, albumin/globulin ratio 0.86.",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_typical_03",
+    "question": "What is the estimated ALT level for a woman with an albumin/globulin ratio of 0.86, a BMI of 38.2, who eats well and has a high income?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "prediction_typical_04",
+    "question": "What is your estimate of this patient's ALT level given that their latest glucose result is 168.0, they have a higher-education degree, currently smoke, and live in a large city?",
+    "expected": "prediction",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "table_borderline_02",
+    "question": "What is the average length of stay for patients grouped by diet quality?",
+    "expected": "table",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "table_borderline_00",
+    "question": "Chart the distribution of diet quality and latest glucose across all patients.",
+    "expected": "table",
+    "source": "generated",
+    "style": "borderline"
+  },
+  {
+    "id": "table_clinician_02",
+    "question": "Find most common D1-D5, smk, diet qual for pts?",
+    "expected": "table",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "table_clinician_03",
+    "question": "Count pts age 18-89 w/ alb/glb ratio 1.5-2.0, please?",
+    "expected": "table",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "table_clinician_00",
+    "question": "What's the pct of pts with latest glucose in ranges: <80, 80-120, 120-180, >180?",
+    "expected": "table",
+    "source": "generated",
+    "style": "clinician"
+  },
+  {
+    "id": "table_typical_02",
+    "question": "What is the most common combination of income bracket (low, middle, high) and diagnosis code (D1, D2, D3, D4, D5) among patients in the patient table?",
+    "expected": "table",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "table_typical_04",
+    "question": "What is the most common education level (none, primary, secondary, or tertiary) among patients in the patient table?",
+    "expected": "table",
+    "source": "generated",
+    "style": "typical"
+  },
+  {
+    "id": "table_typical_05",
+    "question": "What is the distribution of patients by COPD class, exercise level, and age in years?",
+    "expected": "table",
+    "source": "generated",
+    "style": "typical"
+  }
+]
