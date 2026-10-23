@@ -1,0 +1,164 @@
+# Challenges and how we solved them
+
+Problems we hit while building Data Doctor, how we noticed each one, what we changed, and the
+evidence that the fix worked. Grouped by build step and updated as the project grows.
+
+## 1. Loading the data
+
+### `"None"` is a real value, but pandas reads it as missing
+
+- **Problem.** `exercise_frequency` and `education_level` have a category literally named
+  `"None"` (no exercise, no formal education). pandas treats the string `"None"` as missing by
+  default, so a plain `read_csv` silently turns 2,012 exercise values and 1,040 education values
+  into `NaN`.
+- **How we found it.** Profiling the raw CSV before writing any code.
+- **Fix.** The loader reads every column as text with `keep_default_na=False`, then validates it
+  against an explicit schema (columns, types, allowed values, unique IDs) before converting types.
+  Bad files fail loudly instead of quietly producing a wrong model.
+- **Evidence.** A test loads the real dataset and checks that all 2,012 `"None"` exercise values
+  survive.
+
+### The brief and the data name a target differently
+
+- **Problem.** The brief asks for `alanine_aminotransferases`; the CSV column is
+  `alanine_aminotransferase`.
+- **Fix.** Target names live in one place (`data/schema.py`) and match the data. The assistant
+  will accept either spelling (step 5).
+
+## 2. Exploring the data
+
+### ALT is BMI plus noise
+
+- **Problem.** ALT correlates with BMI at r = 0.9998. Any model given BMI scores almost
+  perfectly, which looks like success but is really a data artifact or target leakage.
+- **How we found it.** Profiling the targets: ALT and BMI share the same mean and spread
+  (27.0 ± 4.9).
+- **Fix.** Instead of reporting a near-perfect model, we proved what was happening with four
+  independent techniques (correlation, mutual information, SHAP, ablation). We chose the simplest
+  model that matches the best one: a linear regression on BMI.
+- **Evidence.** BMI alone gives R² = 0.9996. Without BMI, no model beats predicting the mean.
+
+### COPD can't be predicted from this table
+
+- **Problem.** Every model scored poorly on COPD, and we needed to know whether that meant "weak
+  model" or "no signal at all".
+- **Fix.** Two ways to tell them apart: a **noise floor** for mutual information (the score
+  features reach against randomly shuffled labels), and comparing every model against baselines
+  that use no information.
+- **Evidence.** No feature clears the noise floor, every class has an AUC of about 0.5, and no
+  model beats random guessing that follows the class frequencies. We report this honestly instead
+  of shipping a confident-looking model.
+
+### The requested targets gave nothing actionable
+
+- **Problem.** The brief asks for risk factors and interventions, but COPD has no signal and ALT
+  just mirrors BMI.
+- **Fix.** We looked for an outcome in the table that does carry signal. Readmission is the only
+  one (smoking, age and income all matter). The insights say plainly that this analysis was our
+  choice, not a request in the brief.
+
+### SHAP charts changed on every run
+
+- **Problem.** Re-running the notebook changed the SHAP image every time, even though the results
+  were identical. SHAP's beeswarm plot jitters its dots with NumPy's global random generator and
+  takes no seed parameter.
+- **How we found it.** Git showed the image as modified after a re-run. Comparing pixels showed
+  0.53% differed, all inside the plot area.
+- **Fix.** One project-wide seed (`config.SEED`) passed explicitly to every random step. For the
+  beeswarm, which has no seed parameter, we seed the global generator right before the call.
+- **Evidence.** Two consecutive runs produce byte-for-byte identical images.
+
+### The clinical notes are duplicated
+
+- **Problem.** The 1,050 notes are only 150 unique documents, each copied 7 times. Left as is,
+  search results repeat the same note and every count is inflated 7×.
+- **How we found it.** Hashing the files while profiling the notes.
+- **Fix.** Remove duplicates before indexing (step 6), with a dedicated notebook for the notes.
+
+## 3. Building the models
+
+### Gradient boosting can't extrapolate
+
+- **Problem.** Tree models only predict values they saw in training. For a patient with BMI 50
+  (training maximum 43.6), gradient boosting predicts ALT = 41.4 while the true relationship gives
+  about 50.
+- **Fix.** The final ALT model is linear, which follows the line beyond the training range.
+  Predictions also flag any input outside the training range.
+
+### Questions rarely mention every feature
+
+- **Problem.** The brief's own ALT example gives no BMI, the only feature that matters for ALT.
+- **Fix.** Missing inputs are filled with typical training values (medians and most common values),
+  and every prediction reports what was **used**, **assumed** and **ignored**. Because the ALT
+  model only uses BMI, the six things that example does mention are reported as ignored, so the
+  assistant can explain that they don't affect ALT.
+
+### Prediction needed the same type conversion as the loader
+
+- **Problem.** A single input row needs the same type conversion and validation as the CSV.
+  Copying that logic would have created two versions that could drift apart.
+- **Fix.** The conversion moved to its own module (`data/coercion.py`), shared by the loader and
+  the predictor.
+
+## 4. The LLM layer
+
+### Benchmarks lag behind the models
+
+- **Problem.** The newest tool-calling benchmark results (BFCL, December 2025 snapshot) don't
+  include several current models, and secondary sites quoted figures that didn't match the
+  official results.
+- **Fix.** We used the official BFCL results file to build a **shortlist** (looking at single-call
+  accuracy and irrelevance detection, which match our design) and made the **final choice** with
+  our own 30-case test set.
+
+### Required-but-nullable fields made models fill in junk
+
+- **Problem.** Our first schema required every attribute but allowed `null`. Instead of `null`,
+  the model filled unmentioned attributes with placeholder values.
+- **How we found it.** A first manual test produced 9 junk entries alongside 6 correct ones.
+- **Fix.** Attributes became optional, so the model only writes what it found. That also made
+  replies faster (2.9 s instead of 6 s).
+
+### Schema order silently dropped attributes
+
+- **Problem.** Ollama enforces a JSON schema with a grammar that only allows object keys **in
+  schema order**. Models write attributes in the order the question mentions them, so in "a female
+  **smoker** with a **BMI** of 31.2", once `smoker` was written, `bmi` (earlier in the schema)
+  could no longer be added.
+- **How we found it.** In the first evaluation, all three models missed the same values on the
+  same questions. A failure shared by every model pointed to our setup, not the models.
+- **Fix.** The model returns a **list** of `{attribute, value, evidence}` items in any order, and
+  each attribute still has its own allowed values.
+- **Evidence.** Exact match rose from 60–73% to 87–97% across the three models.
+
+### A category named `"None"` confused the models
+
+- **Problem.** Models read the `"None"` category (no exercise) as "not mentioned", so they skipped
+  "doesn't exercise" or used `"None"` as filler.
+- **Fix.** The model sees clearer labels ("Never", "No formal education"), and code maps them back
+  to the data's values.
+
+### Models infer what they shouldn't
+
+- **Problem.** Our trap questions showed models guessing income from "lawyer, luxury apartment",
+  a diagnosis code from "diabetic", a BMI from "obese" and an age from "in her forties".
+- **Fix.** The prompt forbids these inferences, and a **code-enforced evidence check** requires
+  every value to be backed by words actually in the question (for numbers, the number itself must
+  appear, as digits or words).
+- **Evidence.** The check rejected qwen3:14b's attempts to turn "obese" into a BMI and "in her
+  forties" into an age. What it can't catch is a wrong *reading* of real words (qwen3:14b guessed
+  "Male" for "a retired teacher"), which is why the assistant will echo its interpretation back.
+
+### The evidence check accepted the wrong number
+
+- **Problem.** Our number-word parser read "seventy-two" as both 72 and 70, so a wrong age of 70
+  would have passed the evidence check.
+- **How we found it.** A unit test written for exactly that case failed.
+- **Fix.** Compound number words count only as the full number.
+
+### Hidden reasoning and memory limits slowed evaluation
+
+- **Problem.** All three candidates are "thinking" models that reason in hidden text first, which
+  adds latency to short structured tasks. Two of them don't fit in 16 GB of GPU memory together.
+- **Fix.** Hidden reasoning is turned off for Qwen and set to "low" for gpt-oss (it can't be turned
+  off). The evaluation unloads each model before loading the next.
