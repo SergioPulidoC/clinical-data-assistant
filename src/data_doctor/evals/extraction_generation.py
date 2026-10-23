@@ -4,11 +4,9 @@ Usage: python -m data_doctor.evals.extraction_generation
 Then review evals/review/extraction_candidates.json and run python -m data_doctor.evals.review.
 """
 
-import json
 import random
 import re
 import sys
-from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from data_doctor.agent.evidence import NUMERIC_FEATURES
@@ -21,7 +19,14 @@ from data_doctor.data.schema import (
     NOMINAL_CATEGORIES,
     ORDERED_CATEGORIES,
 )
-from data_doctor.evals.generation import generate_question, held_out_violations
+from data_doctor.evals.generation import (
+    QUOTED_PHRASE,
+    STYLES,
+    Candidate,
+    generate_question,
+    held_out_violations,
+    write_candidates,
+)
 from data_doctor.models.reference import FeatureValue
 
 CANDIDATES_PATH: Path = EVALS_DIR / "review" / "extraction_candidates.json"
@@ -31,8 +36,6 @@ BASIC_WORDS: frozenset[str] = frozenset(
     {"man", "male", "he", "woman", "female", "she", "smoker", "smokes", "city"}
     | {"primary", "secondary", "tertiary"}
 )
-# Quoted examples in the guide; an apostrophe followed by a letter ("doesn't") is part of a word.
-QUOTED_PHRASE = re.compile(r"'((?:[^']|'(?=[a-z]))+)'")
 HELD_OUT_PHRASES: tuple[str, ...] = tuple(
     sorted(
         {
@@ -88,13 +91,6 @@ FACT_TEXT: dict[str, dict[FeatureValue, str] | str] = {
     "albumin_globulin_ratio": "has an albumin/globulin ratio of {}",
 }
 
-STYLES: dict[str, str] = {
-    "typical": "Write it as one clear, complete question.",
-    "clinician": (
-        "Write it like a busy clinician typing quickly: shorthand and abbreviations are fine "
-        "(e.g. 'yo', 'pt', 'hx'), and include one small typo in a word that is not a number."
-    ),
-}
 
 # Each trap hints at a feature without stating it, so that feature must NOT be extracted.
 TRAPS: dict[str, tuple[str, str]] = {
@@ -131,19 +127,6 @@ The question must state exactly these facts about the patient, and no other pati
 Express each fact naturally in your own words; don't copy the wording above. Write every \
 number as digits, exactly as given.
 {style}{trap}"""
-
-
-@dataclass
-class Candidate:
-    """A generated case; `review` stays "pending" until a person marks it "keep" or "discard"."""
-
-    id: str
-    question: str
-    expected: dict[str, FeatureValue]
-    source: str
-    style: str
-    review: str = "pending"
-    auto_check_problems: list[str] = field(default_factory=list)
 
 
 def sample_value(rng: random.Random, feature: str) -> FeatureValue:
@@ -274,12 +257,7 @@ def generate_candidates() -> list[Candidate]:
 def main() -> None:
     """Generate the candidates and write them for review."""
     sys.stdout.reconfigure(encoding="utf-8")  # the Windows console defaults to cp1252
-    candidates = generate_candidates()
-    CANDIDATES_PATH.parent.mkdir(parents=True, exist_ok=True)
-    CANDIDATES_PATH.write_text(
-        json.dumps([asdict(c) for c in candidates], indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    print(f"Wrote {len(candidates)} candidates to {CANDIDATES_PATH}")
+    write_candidates(generate_candidates(), CANDIDATES_PATH)
 
 
 if __name__ == "__main__":

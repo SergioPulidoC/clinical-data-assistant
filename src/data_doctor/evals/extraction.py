@@ -13,12 +13,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 from data_doctor.agent.extraction import ExtractionError, extract_features
-from data_doctor.config import ARTIFACTS_DIR, EVALS_DIR
+from data_doctor.config import EVAL_RESULTS_DIR, EVALS_DIR
 from data_doctor.llm.ollama_client import OllamaClient
 from data_doctor.models.reference import FeatureValue
 
 CASES_PATH: Path = EVALS_DIR / "extraction_cases.json"
-RESULTS_DIR: Path = ARTIFACTS_DIR / "evals"
+RESULTS_DIR: Path = EVAL_RESULTS_DIR
 CANDIDATE_MODELS: tuple[str, ...] = ("qwen3:14b", "qwen3:8b", "gpt-oss:20b")
 
 

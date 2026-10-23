@@ -13,7 +13,7 @@ from data_doctor.evals.extraction_generation import (
     validate_question,
 )
 from data_doctor.evals.generation import held_out_violations
-from data_doctor.evals.review import ReviewIncompleteError, finalize
+from data_doctor.evals.review import ReviewIncompleteError, finalize, split_dev_test
 
 
 def test_held_out_phrases_come_from_the_prompt_guide():
@@ -80,3 +80,19 @@ def test_held_out_check_sees_through_unusual_hyphens():
     assert held_out_violations("a low\u2011income pt", ["low-income"]) == [
         "uses prompt wording 'low-income'"
     ]
+
+
+def test_split_keeps_brief_in_test_and_halves_each_group():
+    cases = [{"id": "b", "expected": "table", "source": "brief", "style": "brief"}]
+    cases += [
+        {"id": f"{r}{i}", "expected": r, "source": "generated", "style": "typical"}
+        for r in ("table", "documents")
+        for i in range(4)
+    ]
+
+    dev, test = split_dev_test(cases)
+
+    assert "b" in {c["id"] for c in test}
+    assert len(dev) == 4 and len(test) == 5
+    assert sum(c["expected"] == "table" for c in dev) == 2
+    assert split_dev_test(cases) == (dev, test)

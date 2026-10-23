@@ -1,13 +1,17 @@
-"""Turn a human-reviewed candidates file into a final eval set.
+"""Turn a human-reviewed candidates file into a final eval set, optionally split into dev and test.
 
-Usage: python -m data_doctor.evals.review [candidates.json] [output.json]
+Usage:
+    python -m data_doctor.evals.review [candidates.json] [output.json]
+    python -m data_doctor.evals.review candidates.json --split NAME   # writes NAME_dev/_test.json
 """
 
 import argparse
 import json
+import random
+from collections import defaultdict
 from pathlib import Path
 
-from data_doctor.config import EVALS_DIR
+from data_doctor.config import EVALS_DIR, SEED
 
 DEFAULT_CANDIDATES: Path = EVALS_DIR / "review" / "extraction_candidates.json"
 DEFAULT_OUTPUT: Path = EVALS_DIR / "extraction_cases.json"
@@ -31,17 +35,49 @@ def finalize(candidates: list[dict]) -> list[dict]:
     return [{k: c[k] for k in FINAL_FIELDS} for c in candidates if c["review"] == "keep"]
 
 
-def main(candidates_path: Path, output_path: Path) -> None:
-    """Write the final eval set and report how many cases were kept."""
+def split_dev_test(cases: list[dict], seed: int = SEED) -> tuple[list[dict], list[dict]]:
+    """Half of each (expected, style) group goes to test; the brief's questions always do.
+
+    Dev is for iterating on prompts; test is run once and reported.
+    """
+    groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    test = [case for case in cases if case["source"] == "brief"]
+    for case in cases:
+        if case["source"] != "brief":
+            groups[(str(case["expected"]), case["style"])].append(case)
+    rng = random.Random(seed)
+    dev = []
+    for key in sorted(groups):
+        group = groups[key]
+        rng.shuffle(group)
+        half = len(group) // 2
+        test += group[:half]
+        dev += group[half:]
+    return dev, test
+
+
+def _write(cases: list[dict], path: Path) -> None:
+    path.write_text(json.dumps(cases, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Wrote {len(cases)} cases -> {path}")
+
+
+def main(candidates_path: Path, output_path: Path, split_name: str | None) -> None:
+    """Write the final eval set (or its dev/test halves)."""
     candidates = json.loads(candidates_path.read_text(encoding="utf-8"))
     final = finalize(candidates)
-    output_path.write_text(json.dumps(final, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Kept {len(final)} of {len(candidates)} candidates -> {output_path}")
+    print(f"Kept {len(final)} of {len(candidates)} candidates")
+    if split_name:
+        dev, test = split_dev_test(final)
+        _write(dev, EVALS_DIR / f"{split_name}_dev.json")
+        _write(test, EVALS_DIR / f"{split_name}_test.json")
+    else:
+        _write(final, output_path)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("candidates", nargs="?", type=Path, default=DEFAULT_CANDIDATES)
     parser.add_argument("output", nargs="?", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--split", metavar="NAME", help="write NAME_dev.json and NAME_test.json")
     args = parser.parse_args()
-    main(args.candidates, args.output)
+    main(args.candidates, args.output, args.split)

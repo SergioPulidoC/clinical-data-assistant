@@ -3,6 +3,9 @@
 import json
 import re
 from collections.abc import Callable, Sequence
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
 
 from data_doctor.agent.evidence import normalize, plain_punctuation
 from data_doctor.llm.ollama_client import OllamaClient
@@ -17,6 +20,39 @@ QUESTION_SCHEMA = {
 }
 
 Validator = Callable[[str], list[str]]
+
+# A quoted example in a prompt; an apostrophe followed by a letter ("doesn't") is part of a word.
+QUOTED_PHRASE = re.compile(r"(?<![a-z])'((?:[^']|'(?=[a-z]))+)'")
+
+# How a generated question is written.
+STYLES: dict[str, str] = {
+    "typical": "Write it as one clear, complete question.",
+    "clinician": (
+        "Write it like a busy clinician typing quickly: shorthand and abbreviations are fine "
+        "(e.g. 'yo', 'pt', 'hx'), and include one small typo in a word that is not a number."
+    ),
+}
+
+
+@dataclass
+class Candidate:
+    """A case for review; `review` stays "pending" until a person marks it "keep" or "discard"."""
+
+    id: str
+    question: str
+    expected: Any
+    source: str
+    style: str
+    review: str = "pending"
+    auto_check_problems: list[str] = field(default_factory=list)
+
+
+def write_candidates(candidates: Sequence[Candidate], path: Path) -> None:
+    """Save candidates as JSON for a person to review."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps([asdict(c) for c in candidates], indent=2, ensure_ascii=False)
+    path.write_text(payload, encoding="utf-8")
+    print(f"Wrote {len(candidates)} candidates to {path}")
 
 
 def held_out_violations(text: str, phrases: Sequence[str]) -> list[str]:
