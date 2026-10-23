@@ -21,11 +21,14 @@ class ModelStore(Protocol):
     def load(self) -> ModelBundle: ...
 
 
-class LocalModelStore:
+class LocalModelStore(ModelStore):
     """Stores a bundle as a pickle file on the local filesystem."""
 
     def __init__(self, path: Path = DEFAULT_BUNDLE_PATH) -> None:
         self.path = path
+
+    def __str__(self) -> str:
+        return str(self.path)
 
     def save(self, bundle: ModelBundle) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
