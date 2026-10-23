@@ -1,0 +1,1189 @@
+[
+  {
+    "id": "chart_clinician_02",
+    "question": "Show chart of #pt with ALT>21 by diag code, no extra filters.",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "alanine_aminotransferase",
+          "op": ">",
+          "value": 21.0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_clinician_01",
+    "question": "Mean Alb/Glob ratio for pts w/ last glucose ≥147, split by diet quality, shown as chart?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "last_lab_glucose",
+          "op": ">=",
+          "value": 147
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diet_quality",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "albumin_globulin_ratio"
+      ],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_typical_03",
+    "question": "What percentage of non-smoking patients are distributed across each COPD class, shown as a chart?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_typical_02",
+    "question": "What is the average BMI of non-smoking patients with a BMI of 31.3 or less, grouped by the age ranges <39, 39-51, and ≥52, displayed as a chart?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 31.3
+        }
+      ],
+      "group_by": [
+        {
+          "column": "age",
+          "bins": [
+            39,
+            52
+          ]
+        }
+      ],
+      "targets": [
+        "bmi"
+      ],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_typical_00",
+    "question": "Show a chart of the total number of patients who were not readmitted, broken down by city versus non-city residence.",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "urban",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "chart"
+  },
+  {
+    "id": "complex_clinician_01",
+    "question": "# #PTs w/ BMI>20.6 & (DQ=Good OR DQ=Avg) & edu=Primary: # by age ranges split at 38 & 51?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": ">",
+          "value": 20.6
+        },
+        {
+          "column": "diet_quality",
+          "op": "in",
+          "value": [
+            "Good",
+            "Average"
+          ]
+        },
+        {
+          "column": "education_level",
+          "op": "==",
+          "value": "Primary"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "age",
+          "bins": [
+            38,
+            51
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_clinician_03",
+    "question": "Avg. age of COPD C/D pts non-city, by BMI: <25.6, 25.6-29.4, >29.4?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "in",
+          "value": [
+            "C",
+            "D"
+          ]
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "bmi",
+          "bins": [
+            25.6,
+            29.4
+          ]
+        }
+      ],
+      "targets": [
+        "age"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_01",
+    "question": "What percentage of male patients with COPD class D fall into each ALT range: <32.3, 32.3-34.6, and >34.6?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "D"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            32.3,
+            34.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_04",
+    "question": "How many patients with a BMI of 32 or less, aged over 72, and diagnosed with either code D5 or D3 are there, broken down by smoking status?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 32.0
+        },
+        {
+          "column": "age",
+          "op": ">",
+          "value": 72
+        },
+        {
+          "column": "diagnosis_code",
+          "op": "in",
+          "value": [
+            "D5",
+            "D3"
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "column": "smoker",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_02",
+    "question": "What is the average ALT level for patients diagnosed with code D4 who are younger than 25 years old, broken down by sex?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D4"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 25
+        }
+      ],
+      "group_by": [
+        {
+          "column": "sex",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "medium_clinician_00",
+    "question": "Mean BMI for pt with stay <11 days and latest glucose ≤147?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "days_hospitalized",
+          "op": "<",
+          "value": 11
+        },
+        {
+          "column": "last_lab_glucose",
+          "op": "<=",
+          "value": 147
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_clinician_01",
+    "question": "#q: How many female pts with med count <5?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "medication_count",
+          "op": "<",
+          "value": 5
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_clinician_02",
+    "question": "What pct of all pts are on <=6 meds and <61yo?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": "<=",
+          "value": 6
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 61
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_05",
+    "question": "What percentage of all patients have a BMI greater than 20.5 and also belong to either the Low or High income bracket?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": ">",
+          "value": 20.5
+        },
+        {
+          "column": "income_bracket",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_00",
+    "question": "What is the mean ALT for male and female patients who exercise either low or never, and are on fewer than 4 medications?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "None"
+          ]
+        },
+        {
+          "column": "medication_count",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "group_by": [
+        {
+          "column": "sex",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_07",
+    "question": "How many patients who are not city residents and who are on at most one medication are in the dataset?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 0
+        },
+        {
+          "column": "medication_count",
+          "op": "<=",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_02",
+    "question": "How many patients have COPD class A or COPD class B and belong to the Middle income bracket?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "in",
+          "value": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "column": "income_bracket",
+          "op": "==",
+          "value": "Middle"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "simple_clinician_01",
+    "question": "pct of all pts who were not readm?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_clinician_02",
+    "question": "What % of all pts have ALT ≤21.6 (incl. both sexes, all ages)?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<=",
+          "value": 21.6
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_03",
+    "question": "What percentage of all patients are COPD class C patients?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_01",
+    "question": "How many patients are classified as COPD class B?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "B"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_04",
+    "question": "What is the total count of patients classified as COPD class C?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  },
+  {
+    "id": "chart_clinician_00",
+    "question": "Show pct of COPD B pts with >5 d hospital, split by edu lvl, as chart?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "B"
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 5
+        }
+      ],
+      "group_by": [
+        {
+          "column": "education_level",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_typical_04",
+    "question": "What is the average length of stay in days for patients with COPD class C or class D, broken down separately by city versus non-city residence, displayed in a chart?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "in",
+          "value": [
+            "D",
+            "C"
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "column": "urban",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "days_hospitalized"
+      ],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "chart"
+  },
+  {
+    "id": "chart_typical_01",
+    "question": "What is the average ALT level for patients who have a COPD class C diagnosis and stayed at least 12 days in the hospital, broken down by diagnosis code, displayed as a chart?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "chart"
+  },
+  {
+    "id": "complex_clinician_00",
+    "question": "Pct of pts with A/G ≥0.32, city dweller, meds >2, split by Dx code?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "albumin_globulin_ratio",
+          "op": ">=",
+          "value": 0.32
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "column": "medication_count",
+          "op": ">",
+          "value": 2
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_clinician_02",
+    "question": "What pct of pts w/ moderate exercise freq & no formal ed are in each stay range: <7 days, 7-<10 days, ≥10 days?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "==",
+          "value": "Moderate"
+        },
+        {
+          "column": "education_level",
+          "op": "==",
+          "value": "None"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            7,
+            10
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_03",
+    "question": "How many patients who smoke and have hospital stays of at least 11 days, broken down by city or non-city residence?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "days_hospitalized",
+          "op": ">=",
+          "value": 11
+        },
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "urban",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_00",
+    "question": "What is the mean of the latest glucose measurements for patients who are male, have no formal education, and do not live in a city, broken down by age ranges (<34, 34-38, 39+)?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "education_level",
+          "op": "==",
+          "value": "None"
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "age",
+          "bins": [
+            34,
+            39
+          ]
+        }
+      ],
+      "targets": [
+        "last_lab_glucose"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "complex_typical_05",
+    "question": "What is the average ALT level for female patients whose ALT is less than 28.4, grouped by the most recent glucose measurements in ranges below 83 and from 83 up to (not including) 153 and from 153 upwards?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 28.4
+        }
+      ],
+      "group_by": [
+        {
+          "column": "last_lab_glucose",
+          "bins": [
+            83,
+            153
+          ]
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "complex"
+  },
+  {
+    "id": "medium_clinician_03",
+    "question": "Avg meds per pt w/ D1 and <66 yo? (mean meds count?)",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D1"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 66
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "medication_count"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_clinician_04",
+    "question": "Pct of High-inc pts w/ low exrc who live city vs. non-cit?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "income_bracket",
+          "op": "==",
+          "value": "High"
+        },
+        {
+          "column": "exercise_frequency",
+          "op": "==",
+          "value": "Low"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "urban",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_clinician_05",
+    "question": "Pct of pt with BMI≥30.5 & age≥38 by eduw level",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": ">=",
+          "value": 30.5
+        },
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 38
+        }
+      ],
+      "group_by": [
+        {
+          "column": "education_level",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_03",
+    "question": "Among patients who smoke, how many were not readmitted, broken down by length of stay in days: less than 3 days, 3 to 9 days, and 10 days or more?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            3,
+            10
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_04",
+    "question": "What is the mean ALT for female patients with a BMI greater than 29.5?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "bmi",
+          "op": ">",
+          "value": 29.5
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_01",
+    "question": "What are the percentages of male patients with a BMI under 27.8, grouped by medication count ranges of 0-4, 5-6, and 7+?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "bmi",
+          "op": "<",
+          "value": 27.8
+        }
+      ],
+      "group_by": [
+        {
+          "column": "medication_count",
+          "bins": [
+            5,
+            7
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "medium_typical_06",
+    "question": "How many patients older than 71 who are not residents of a city are there, broken down by diagnosis code?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "age",
+          "op": ">",
+          "value": 71
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "medium"
+  },
+  {
+    "id": "simple_clinician_00",
+    "question": "How many pts readmt'd there are?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_clinician_03",
+    "question": "pct of all pt's with DH<6?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "days_hospitalized",
+          "op": "<",
+          "value": 6
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_00",
+    "question": "What percent of all patients are male?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_02",
+    "question": "How many patients have a most recent glucose value of 105 or greater?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "last_lab_glucose",
+          "op": ">=",
+          "value": 105
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  },
+  {
+    "id": "simple_typical_05",
+    "question": "What is the total number of patients whose BMI is 30.7 or lower?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 30.7
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "simple"
+  }
+]

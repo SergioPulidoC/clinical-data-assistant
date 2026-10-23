@@ -1,0 +1,719 @@
+[
+  {
+    "id": "brief_smokers",
+    "question": "How many smokers are in the dataset?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "brief"
+  },
+  {
+    "id": "brief_males_readmitted",
+    "question": "How many males older than 40 are readmitted?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "age",
+          "op": ">",
+          "value": 40
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "brief"
+  },
+  {
+    "id": "brief_five_medications",
+    "question": "How many patients were taking more than 5 medications?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">",
+          "value": 5
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "brief"
+  },
+  {
+    "id": "brief_lab_comparison",
+    "question": "Compare lab results across readmitted vs non-readmitted patients.",
+    "expected": {
+      "metric": "mean",
+      "filters": [],
+      "group_by": [
+        {
+          "column": "readmitted",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "last_lab_glucose",
+        "albumin_globulin_ratio",
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "brief",
+    "style": "brief",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "brief"
+  },
+  {
+    "id": "r2_simple_typical_00",
+    "question": "How many patients who live in a city are there?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "simple"
+  },
+  {
+    "id": "r2_simple_typical_01",
+    "question": "What proportion of the entire patient cohort has a BMI of 23.7 or less?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 23.7
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "simple"
+  },
+  {
+    "id": "r2_simple_typical_02",
+    "question": "What percentage of all patients are taking 7 or more medications?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">=",
+          "value": 7
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "simple"
+  },
+  {
+    "id": "r2_simple_clinician_00",
+    "question": "Pct of all pt with exrcise freq Mod?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "==",
+          "value": "Moderate"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "simple"
+  },
+  {
+    "id": "r2_simple_clinician_01",
+    "question": "Pct of all pts with days in hosp >6?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 6
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "simple"
+  },
+  {
+    "id": "r2_medium_typical_00",
+    "question": "How many patients had 9 or fewer days in hospital, diagnosis code D3, and ALT levels in the following ranges: less than 23.3, from 23.3 to 26, and 26 or higher?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "days_hospitalized",
+          "op": "<=",
+          "value": 9
+        },
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D3"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            23.3,
+            26.0
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_typical_01",
+    "question": "What is the average ALT level for patients who have an albumin/globulin ratio ≤0.2, are smokers, and are grouped by their COPD class?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "albumin_globulin_ratio",
+          "op": "<=",
+          "value": 0.2
+        },
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_typical_02",
+    "question": "What percentage of non-smoking patients younger than 71 years old fall into each ALT range: below 24.5, 24.5 to 27.6, and 27.6 or higher?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 71
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            24.5,
+            27.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_typical_03",
+    "question": "How many patients had an ALT value below 21.8 and stayed in the hospital for more than 10 days, grouped by diagnosis code?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 21.8
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 10
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_clinician_00",
+    "question": "# of pt with ex_freq Low and AGR>0.78, stratified by readm?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "==",
+          "value": "Low"
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": ">",
+          "value": 0.78
+        }
+      ],
+      "group_by": [
+        {
+          "column": "readmitted",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_clinician_01",
+    "question": "Mean BMI of pts with excer freq L or H AND diet qual Good?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_medium_clinician_02",
+    "question": "What % of all pts have ≥2 meds and an Alb/Glob ≤0.4?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": "<=",
+          "value": 0.4
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "medium"
+  },
+  {
+    "id": "r2_complex_typical_00",
+    "question": "How many patients who were diagnosed with code D3 and stayed in the hospital for at least 11 days are there, grouped by their smoking status?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D3"
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">=",
+          "value": 11
+        }
+      ],
+      "group_by": [
+        {
+          "column": "smoker",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "complex"
+  },
+  {
+    "id": "r2_complex_typical_01",
+    "question": "How many patients who have more than 6 medications and an albumin/globulin ratio of at least 0.51 are there, grouped by days in hospital ranges split at 7 and 8 (i.e., <7 days, 7 days, and 8 days or more)?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">",
+          "value": 6
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": ">=",
+          "value": 0.51
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            7,
+            8
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "complex"
+  },
+  {
+    "id": "r2_complex_typical_02",
+    "question": "What percentage of patients who were readmitted, belong to the low income bracket, and stayed more than 10 days, broken down by diagnosis code?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "column": "income_bracket",
+          "op": "==",
+          "value": "Low"
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 10
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "complex"
+  },
+  {
+    "id": "r2_complex_clinician_00",
+    "question": "Avg meds for pts readmitted & albumin/globulin<0.32, income=Middle, by COPD class?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": "<",
+          "value": 0.32
+        },
+        {
+          "column": "income_bracket",
+          "op": "==",
+          "value": "Middle"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "medication_count"
+      ],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "complex"
+  },
+  {
+    "id": "r2_complex_clinician_01",
+    "question": "How many pt age≥31, COPD class C, diet Q: Good, broken down by ALT <25.7, 25.7-26.2, ≥26.2?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 31
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            25.7,
+            26.2
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "complex"
+  },
+  {
+    "id": "r2_chart_typical_00",
+    "question": "What percentage of patients who have diagnosis code D1 and are taking no more than 7 medications falls into each COPD class, presented as a chart?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": "<=",
+          "value": 7
+        },
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D1"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "chart"
+  },
+  {
+    "id": "r2_chart_typical_01",
+    "question": "How many patients with diet quality marked as Poor who were readmitted, categorized by income bracket, should be displayed in a chart?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Poor"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [
+        {
+          "column": "income_bracket",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "typical",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "chart"
+  },
+  {
+    "id": "r2_chart_clinician_00",
+    "question": "Show pct of pt who never exercise & latest glucose<91, split by diet quality, in chart.",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "==",
+          "value": "None"
+        },
+        {
+          "column": "last_lab_glucose",
+          "op": "<",
+          "value": 91
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diet_quality",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    },
+    "source": "generated",
+    "style": "clinician",
+    "review": "keep",
+    "auto_check_problems": [],
+    "stratum": "chart"
+  }
+]

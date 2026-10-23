@@ -228,3 +228,60 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Evidence.** Dev went from 90.3% to 100%. The untouched test set, run once afterwards, scored
   35/35 including all 9 brief questions. With 35 cases, the true error rate could still be up to
   about 9% (95% upper bound), so we report "no errors on 35 held-out questions".
+
+### The table query tool failed its first test
+
+- **Problem.** The first one-time test run scored 83.3% (20 of 24), below our 90% bar, although
+  all of the brief's table questions were right. The planner got the structure right (columns,
+  metrics, grouping, never an invalid query) but stumbled on inclusive ranges ("ages 0-38, 39-51"
+  became cuts at 38 and 51), dropped a condition in longer questions, and lost the filter in
+  "what percent of all patients are male".
+- **How we found it.** The acceptance criteria, fixed before the run.
+- **Fix.** Three structural changes, following "the model copies, code computes":
+  - **Ranges:** the model copies ranges exactly as written (start, end, whether the start is
+    excluded), and code turns them into cut points. On whole-number columns, "39-51" means the
+    next range starts at 52, which is now code's arithmetic, not the model's.
+  - **Conditions checklist:** before writing filters, the model copies every condition from the
+    question word for word, so none gets lost.
+  - **Comparison symbols:** code rewrites "≥" and "≤" as ">=" and "<=" before the model sees the
+    question; the model had read "≥" as ">".
+- **Evidence.** Because the first test set had been seen, its questions joined the dev set and a
+  fresh test set was generated and reviewed. On it, the planner scored 95.8% (23 of 24) with all
+  brief questions right. The remaining error is a side effect of the checklist: in one question
+  the model copied the grouping ranges as filters, which matched 0 patients. The answer's
+  description shows "(0 of 10,000)", so the problem is visible, and a code check for
+  contradictory filters is a planned improvement.
+
+### The model added charts nobody asked for
+
+- **Problem.** Asked to set `chart` only when a chart was requested, the model set it on most
+  questions with "broken down by", even after the prompt said that a breakdown is not a request.
+- **Fix.** Code decides: a chart is drawn only if the question contains a word like chart, plot,
+  graph or histogram. The model no longer makes that decision at all.
+- **Evidence.** Chart decisions went from 5 errors in 22 dev questions to none, on dev and test.
+
+### Our eval marked identical answers as different
+
+- **Problem.** Two identical answers were scored as different because some groups were empty:
+  their mean is "not a number" (NaN), and NaN never equals NaN.
+- **How we found it.** The expected and actual descriptions of a "wrong" case were identical.
+- **Fix.** Empty groups in the same place count as matching. This changed only the measurement,
+  so re-scoring the same test run was legitimate.
+
+### Small details in generator prompts leaked into questions
+
+- **Problem.** Generated questions repeated the generator prompt's wording ("patients who are
+  with…"), copied its ambiguity, and inserted the number 38 into questions with no ranges at
+  all, because a rule about ranges used 38 as its example and was included in every prompt.
+- **Fix.** The generator now asks for its own words and unambiguous logic, and includes the
+  range rule only when the query actually has ranges.
+
+### Adding cases silently changed existing ones
+
+- **Problem.** Adding chart cases to the generator changed the order of random draws, so
+  re-running it would have produced different queries for the 34 cases already reviewed.
+- **How we found it.** Before appending, we replayed the random draws and compared them with the
+  reviewed file. The first comparison showed 0 of 34 matching, which also exposed a second,
+  harmless issue (tuples vs lists in the comparison).
+- **Fix.** Random draws now happen in a fixed order for every case type, and new cases are
+  appended without touching reviewed ones. The replay check confirmed 34 of 34 identical.
