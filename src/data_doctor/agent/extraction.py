@@ -133,8 +133,13 @@ def system_prompt() -> str:
     return SYSTEM_PROMPT_TEMPLATE.format(attributes="\n".join(lines))
 
 
-def extract_features(client: LLMClient, question: str) -> Extraction:
+def extract_features(
+    client: LLMClient, question: str, evidence_text: str | None = None
+) -> Extraction:
     """Ask the model for features, then keep only those whose evidence passes the check.
+
+    `evidence_text` is what the user actually wrote (e.g. all their messages, when `question`
+    is a rewritten follow-up); it defaults to the question itself.
 
     Raises:
         ExtractionError: If the reply isn't valid JSON for the extraction schema.
@@ -147,7 +152,7 @@ def extract_features(client: LLMClient, question: str) -> Extraction:
         raw = json.loads(response.content)
     except json.JSONDecodeError as exc:
         raise ExtractionError(f"Model reply is not JSON: {response.content[:200]!r}") from exc
-    return verify_extraction(question, raw)
+    return verify_extraction(evidence_text or question, raw)
 
 
 def verify_extraction(question: str, raw: dict[str, Any]) -> Extraction:

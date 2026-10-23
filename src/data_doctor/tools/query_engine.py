@@ -34,6 +34,7 @@ class QueryResult:
         total: Rows in the whole table.
         description: Plain-language account of the query, written by code.
         chart: Whether the user asked for a chart.
+        spec: The query that produced it (follow-up questions build on its filters).
     """
 
     table: pd.DataFrame
@@ -41,6 +42,7 @@ class QueryResult:
     total: int
     description: str
     chart: bool
+    spec: QuerySpec | None = None
 
 
 def run_query(df: pd.DataFrame, spec: QuerySpec, table: TableSchema) -> QueryResult:
@@ -64,6 +66,7 @@ def run_query(df: pd.DataFrame, spec: QuerySpec, table: TableSchema) -> QueryRes
         total=len(df),
         description=describe(spec, len(filtered), len(df)),
         chart=spec.chart,
+        spec=spec,
     )
 
 
@@ -120,8 +123,7 @@ def describe(spec: QuerySpec, matched: int, total: int) -> str:
     """A plain-language account of the query, so users can check what was computed."""
     parts = []
     if spec.filters:
-        conditions = " and ".join(_describe_filter(f) for f in spec.filters)
-        parts.append(f"Patients where {conditions} ({matched:,} of {total:,})")
+        parts.append(f"Patients where {describe_filters(spec.filters)} ({matched:,} of {total:,})")
     else:
         parts.append(f"All {total:,} patients")
     if spec.group_by:
@@ -133,6 +135,11 @@ def describe(spec: QuerySpec, matched: int, total: int) -> str:
     targets = f" of {', '.join(spec.targets)}" if spec.targets else ""
     parts.append(f"{spec.metric}{targets}")
     return "; ".join(parts) + "."
+
+
+def describe_filters(filters: tuple[Filter, ...]) -> str:
+    """Filters in plain words, joined with "and"."""
+    return " and ".join(_describe_filter(f) for f in filters)
 
 
 def _describe_filter(flt: Filter) -> str:

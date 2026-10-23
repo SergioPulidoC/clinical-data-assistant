@@ -2,7 +2,7 @@
 
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from data_doctor.llm.base import JsonSchema
@@ -166,6 +166,18 @@ def parse_spec(data: Mapping[str, Any], table: TableSchema) -> QuerySpec:
         raise QuerySpecError(f"Malformed query spec: {data!r}") from exc
     validate_spec(spec, table)
     return spec
+
+
+def merge_follow_up(previous: QuerySpec, follow_up: QuerySpec) -> QuerySpec:
+    """A follow-up about "those" patients: the previous filters plus the new ones.
+
+    A new filter on a column the previous query already filtered replaces those conditions
+    ("what about women?" after a question about men). Everything else (metric, grouping,
+    targets, chart) comes from the follow-up, which says what to compute about them.
+    """
+    replaced = {flt.column for flt in follow_up.filters}
+    kept = tuple(flt for flt in previous.filters if flt.column not in replaced)
+    return replace(follow_up, filters=kept + follow_up.filters)
 
 
 def validate_spec(spec: QuerySpec, table: TableSchema) -> None:
