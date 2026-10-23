@@ -18,8 +18,33 @@ WORD_NUMBERS: dict[str, int] = {word: n for n, word in enumerate(_UNITS)} | {
 # "no meds", "none" mean a count of zero.
 ZERO_WORDS: frozenset[str] = frozenset({"no", "none"})
 
-# A number, unless it names a decade ("40s", "40's"): "in his 40s" is not an age of 40.
-_EXACT_NUMBER = re.compile(r"\d+(?:\.\d+)?(?!\d)(?!'?s\b)")
+# A number with optional "." or "," separators, unless it names a decade ("40s", "40's"):
+# "in his 40s" is not an age of 40.
+_NUMBER_TOKEN = re.compile(r"\d+(?:[.,]\d+)*(?![\d.,]*\d)(?!'?s\b)")
+
+
+def parse_number(token: str) -> float:
+    """Read a number written with either decimal convention.
+
+    "21,3" -> 21.3 (decimal comma); "1,213" and "10,000" -> thousands; when both marks appear,
+    the last one is the decimal mark ("1.213,5" and "1,213.5" -> 1213.5).
+    """
+    if "," in token and "." in token:
+        decimal = "," if token.rfind(",") > token.rfind(".") else "."
+        thousands = "." if decimal == "," else ","
+        return float(token.replace(thousands, "").replace(decimal, "."))
+    for mark in (",", "."):
+        if mark in token:
+            groups = token.split(mark)
+            if len(groups) > 2 or len(groups[-1]) == 3 and mark == ",":
+                return float("".join(groups))  # thousands separators
+            return float(token.replace(mark, "."))
+    return float(token)
+
+
+def numbers_in(text: str) -> list[float]:
+    """Every number written in digits, in either decimal convention (decades excluded)."""
+    return [parse_number(token) for token in _NUMBER_TOKEN.findall(text)]
 
 
 # Typographic quotes, and every hyphen/dash variant (incl. the non-breaking hyphen U+2011).
@@ -54,9 +79,8 @@ def check_evidence(question: str, feature: str, value: object, evidence: str) ->
 
 
 def _mentions_number(text: str, value: float) -> bool:
-    digits = [float(n) for n in _EXACT_NUMBER.findall(text)]
     zeros = [0.0] if ZERO_WORDS & set(re.findall(r"[a-z]+", text)) else []
-    return any(abs(n - value) < 1e-9 for n in digits + _word_numbers(text) + zeros)
+    return any(abs(n - value) < 1e-9 for n in numbers_in(text) + _word_numbers(text) + zeros)
 
 
 def _word_numbers(text: str) -> list[float]:

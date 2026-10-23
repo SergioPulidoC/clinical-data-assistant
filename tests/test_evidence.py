@@ -1,6 +1,6 @@
 import pytest
 
-from data_doctor.agent.evidence import check_evidence
+from data_doctor.agent.evidence import check_evidence, numbers_in
 
 QUESTION = (
     "Predict ALT for a seventy-two year old woman, BMI of 27.5, who doesn’t exercise "
@@ -68,3 +68,23 @@ def test_numbers_next_to_units_still_count():
 
     assert check_evidence(question, "last_lab_glucose", 140, "glucose 140mg") is None
     assert check_evidence(question, "medication_count", 3, "3 meds") is None
+
+
+@pytest.mark.parametrize(
+    ("text", "numbers"),
+    [
+        ("bmi of 21,3", [21.3]),  # decimal comma
+        ("1,213 patients", [1213.0]),  # thousands comma
+        ("1.213,5 and 1,213.5", [1213.5, 1213.5]),  # both marks: the last one is decimal
+        ("BMI 27.5, age 52", [27.5, 52.0]),  # comma followed by a space separates numbers
+        ("in his 40s", []),  # decades are never exact numbers
+    ],
+)
+def test_numbers_are_read_in_either_decimal_convention(text, numbers):
+    assert numbers_in(text) == numbers
+
+
+def test_a_decimal_comma_supports_the_value():
+    question = "predict ALT for a 18yo woman with a bmi of 21,3"
+
+    assert check_evidence(question, "bmi", 21.3, "bmi of 21,3") is None
