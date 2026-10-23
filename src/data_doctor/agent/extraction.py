@@ -48,7 +48,7 @@ FEATURE_GUIDE: dict[str, str] = {
         "'primary' -> Primary; 'high school', 'secondary' -> Secondary; 'university', "
         "'college degree', 'tertiary' -> Tertiary. Never infer it from a job"
     ),
-    "urban": "1 if they live in a city, city centre or downtown; 0 if rural, countryside, village",
+    "urban": "'city', 'city centre', 'downtown' -> 1; 'rural', 'countryside', 'village' -> 0",
     "albumin_globulin_ratio": "albumin/globulin (A/G) ratio",
 }
 

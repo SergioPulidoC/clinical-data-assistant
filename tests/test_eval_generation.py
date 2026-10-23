@@ -1,0 +1,82 @@
+import random
+
+import pytest
+
+from data_doctor.data.schema import FEATURES
+from data_doctor.evals.extraction_generation import (
+    FACT_TEXT,
+    HELD_OUT_PHRASES,
+    TRAPS,
+    build_plan,
+    describe_fact,
+    sample_value,
+    validate_question,
+)
+from data_doctor.evals.generation import held_out_violations
+from data_doctor.evals.review import ReviewIncompleteError, finalize
+
+
+def test_held_out_phrases_come_from_the_prompt_guide():
+    assert "athlete" in HELD_OUT_PHRASES
+    assert "doesn't exercise" in HELD_OUT_PHRASES
+    assert "smoker" not in HELD_OUT_PHRASES  # plain words stay allowed
+
+
+def test_held_out_check_matches_whole_phrases_only():
+    phrases = ["rural", "low-income"]
+
+    assert held_out_violations("Lives in a RURAL area", phrases) == ["uses prompt wording 'rural'"]
+    assert held_out_violations("A ruralist with a low income", phrases) == []
+
+
+def test_numbers_must_appear_as_digits():
+    facts = {"age": 41, "bmi": 27.5, "sex": "Male"}
+
+    assert validate_question("A 41 yo man, BMI 27.5", facts) == []
+    assert validate_question("A forty-one yo man, BMI 27.5", facts) == [
+        "number 41 for age is missing"
+    ]
+
+
+def test_every_feature_value_has_a_description():
+    rng = random.Random(0)
+    for feature in FEATURES:
+        for _ in range(20):
+            assert describe_fact(feature, sample_value(rng, feature))
+    assert set(FACT_TEXT) == set(FEATURES)
+
+
+def test_plan_is_reproducible_and_traps_exclude_the_hinted_feature():
+    plan = build_plan(random.Random(0))
+
+    assert plan == build_plan(random.Random(0))
+    assert len(plan) == 40
+    for _, _, trap, facts in plan:
+        if trap:
+            assert TRAPS[trap][0] not in facts
+
+
+def candidate(case_id: str, review: str) -> dict:
+    return {
+        "id": case_id, "question": "q", "expected": {}, "source": "generated",
+        "style": "typical", "review": review, "auto_check_problems": [],
+    }  # fmt: skip
+
+
+def test_finalize_keeps_only_kept_cases_without_review_fields():
+    final = finalize([candidate("a", "keep"), candidate("b", "discard")])
+
+    assert final == [
+        {"id": "a", "question": "q", "expected": {}, "source": "generated", "style": "typical"}
+    ]
+
+
+def test_finalize_refuses_undecided_cases():
+    with pytest.raises(ReviewIncompleteError, match="b"):
+        finalize([candidate("a", "keep"), candidate("b", "pending")])
+
+
+def test_held_out_check_sees_through_unusual_hyphens():
+    assert held_out_violations("a low\u2011income pt", ["low-income"]) == [
+        "uses prompt wording 'low-income'"
+    ]

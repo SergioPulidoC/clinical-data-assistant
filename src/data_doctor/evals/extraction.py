@@ -29,6 +29,8 @@ class Case:
     id: str
     question: str
     expected: dict[str, FeatureValue]
+    source: str = "handwritten"
+    style: str = "typical"
 
 
 @dataclass(frozen=True)
