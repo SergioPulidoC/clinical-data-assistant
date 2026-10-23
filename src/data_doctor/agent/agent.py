@@ -143,7 +143,9 @@ class Agent:
             self.client, self.predictor, question, user_words(history, message), earlier
         )
         shown_question = f"{question} (about the previous patient)" if previous else question
+        # No predictions means a clarifying reply (which model? nothing to predict?).
+        source = SOURCE_LABELS[Route.PREDICTION] if prediction.predictions else CLARIFICATION_SOURCE
         return AgentAnswer(
-            Route.PREDICTION, prediction.text, SOURCE_LABELS[Route.PREDICTION], shown_question,
+            Route.PREDICTION, prediction.text, source, shown_question,
             predictions=prediction.predictions, extraction=prediction.extraction,
         )  # fmt: skip

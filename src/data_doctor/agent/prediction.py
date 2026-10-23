@@ -30,6 +30,14 @@ CLARIFY_TARGET = (
     "I can predict two things: the COPD class or the ALT level. Which one would you like, and "
     "for a patient with which characteristics?"
 )
+# A target's value stated in the question ("COPD B", "COPD class C", "ALT of 30"). Targets are
+# what the models predict, never inputs, so code catches them before extraction can misuse them.
+STATED_TARGET_PATTERNS: dict[str, re.Pattern[str]] = {
+    COPD_TARGET: re.compile(r"\bcopd\W+(?:class\W+|stage\W+|of\W+)?([a-d])\b", re.IGNORECASE),
+    ALT_TARGET: re.compile(
+        r"\balt\W+(?:of\W+|is\W+|was\W+|level\W+|=\W*)?(\d+(?:[.,]\d+)?)", re.IGNORECASE
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -46,6 +54,27 @@ def requested_targets(question: str) -> list[str]:
     return [target for target, pattern in TARGET_PATTERNS.items() if pattern.search(question)]
 
 
+def stated_targets(question: str) -> dict[str, str]:
+    """Targets whose value the question already gives, with the words that give it."""
+    stated = {}
+    for target, pattern in STATED_TARGET_PATTERNS.items():
+        match = pattern.search(question)
+        if match:
+            stated[target] = match.group(0)
+    return stated
+
+
+def circular_message(target: str, stated: str) -> str:
+    """The reply when the question gives the very value it asks to predict."""
+    name = TARGET_NAMES[target]
+    other = next(n for t, n in TARGET_NAMES.items() if t != target)
+    return (
+        f"You already gave this patient's {name} ('{stated}'), and that's what the model "
+        f"predicts, so there's nothing to predict. Would you like a {name} prediction for a "
+        f"patient whose {name} isn't known, or the {other} prediction for this patient?"
+    )
+
+
 def answer_prediction(
     client: LLMClient,
     predictor: Predictor,
@@ -59,9 +88,15 @@ def answer_prediction(
     override the previous patient's facts, and the previous targets are reused unless the
     question names others.
     """
+    # A target whose value the question already gives can't be predicted, only the others.
+    stated = stated_targets(question)
     previous_targets = [p.target for p in previous.predictions] if previous else []
-    targets = requested_targets(question) or previous_targets
+    named = requested_targets(question)
+    targets = [t for t in (named or previous_targets) if t not in stated]
     if not targets:
+        circular = [t for t in named if t in stated]
+        if circular:
+            return PredictionAnswer(circular_message(circular[0], stated[circular[0]]), (), None)
         return PredictionAnswer(CLARIFY_TARGET, (), None)
     extraction = extract_features(client, question, evidence_text)
     if previous and previous.extraction:
@@ -73,6 +108,12 @@ def answer_prediction(
         for target in targets
     )
     text = "\n\n".join(format_prediction(p, extraction) for p in predictions)
+    ignored_targets = [f"'{words}'" for target, words in stated.items() if target not in targets]
+    if ignored_targets:
+        text += (
+            f"\n\nThe models don't use {' or '.join(ignored_targets)} as an input "
+            "(COPD class and ALT are what they predict), so it was ignored."
+        )
     return PredictionAnswer(text, predictions, extraction)
 
 

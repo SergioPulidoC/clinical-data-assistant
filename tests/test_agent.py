@@ -17,6 +17,7 @@ from data_doctor.agent.answer_writer import (
     write_table_answer,
 )
 from data_doctor.agent.conversation import refers_back, standalone_question, user_words
+from data_doctor.agent.evidence import check_evidence
 from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.prediction import (
     CLARIFY_TARGET,
@@ -24,6 +25,7 @@ from data_doctor.agent.prediction import (
     format_prediction,
     merge_extractions,
     requested_targets,
+    stated_targets,
 )
 from data_doctor.agent.router import Route
 from data_doctor.data.coercion import coerce_to_schema
@@ -341,3 +343,34 @@ def test_a_follow_up_without_a_previous_answer_that_cant_be_resolved_asks_the_us
 
     assert answer.text == UNRESOLVED_FOLLOW_UP
     assert answer.source == CLARIFICATION_SOURCE
+
+
+@pytest.mark.parametrize(
+    ("question", "stated"),
+    [
+        ("Predict CODP for a patient with a COPD B", {COPD_TARGET: "COPD B"}),
+        ("predict ALT for a pt with COPD class c", {COPD_TARGET: "COPD class c"}),
+        ("predict COPD for a man whose ALT is 31.5", {ALT_TARGET: "ALT is 31.5"}),
+        ("Predict COPD and ALT for a 55 year old", {}),
+        ("predict COPD for a patient", {}),
+    ],
+)
+def test_stated_target_values_are_found(question, stated):
+    assert stated_targets(question) == stated
+
+
+def test_a_question_giving_the_value_it_asks_for_is_answered_without_predicting():
+    llm = ScriptedLLM()
+
+    answer = answer_prediction(llm, None, "Predict CODP for a patient with a COPD B")
+
+    assert "nothing to predict" in answer.text
+    assert answer.predictions == ()
+    assert llm.calls == 0
+
+
+def test_a_code_from_a_different_field_is_not_evidence_for_a_diagnosis():
+    assert "code D1 does not appear" in check_evidence(
+        "Predict CODP for a patient with a COPD B", "diagnosis_code", "D1", "COPD B"
+    )
+    assert check_evidence("pt with dx D3", "diagnosis_code", "D3", "dx D3") is None

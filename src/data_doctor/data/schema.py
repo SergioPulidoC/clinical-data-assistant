@@ -50,3 +50,7 @@ COLUMNS: tuple[str, ...] = (
     ALT_TARGET,
 )
 FEATURES: tuple[str, ...] = tuple(c for c in COLUMNS if c != ID_COLUMN and c not in TARGETS)
+
+# Columns whose values are codes users write literally ("D3", COPD class "C"). Anything that
+# uses one of these values (a query filter, an extracted feature) must find it in the user's words.
+LITERAL_COLUMNS: frozenset[str] = frozenset({"diagnosis_code", COPD_TARGET})

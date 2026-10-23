@@ -2,7 +2,7 @@
 
 import re
 
-from data_doctor.data.schema import FLOAT_COLUMNS, INTEGER_COLUMNS
+from data_doctor.data.schema import FLOAT_COLUMNS, INTEGER_COLUMNS, LITERAL_COLUMNS
 
 NUMERIC_FEATURES: frozenset[str] = frozenset(INTEGER_COLUMNS + FLOAT_COLUMNS)
 
@@ -66,7 +66,8 @@ def check_evidence(question: str, feature: str, value: object, evidence: str) ->
 
     The evidence must appear in the question. For numeric features, the value itself must also
     appear in the evidence, as digits or as words ("five", "seventy-two", "no" for zero).
-    Decades ("40s") never count as an exact number.
+    Decades ("40s") never count as an exact number. For code columns (diagnosis code), the
+    code itself must appear in the evidence: "COPD B" is not evidence for diagnosis D1.
     """
     quote = normalize(evidence).strip(" .,;:!?\"'")
     if not quote:
@@ -75,6 +76,8 @@ def check_evidence(question: str, feature: str, value: object, evidence: str) ->
         return f"evidence {evidence!r} is not in the question"
     if feature in NUMERIC_FEATURES and not _mentions_number(quote, float(value)):
         return f"value {value} does not appear in evidence {evidence!r}"
+    if feature in LITERAL_COLUMNS and str(value).lower() not in re.findall(r"[a-z0-9]+", quote):
+        return f"code {value} does not appear in evidence {evidence!r}"
     return None
 
 

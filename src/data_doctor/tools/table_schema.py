@@ -9,6 +9,7 @@ from data_doctor.data.schema import (
     COPD_TARGET,
     FEATURES,
     INTEGER_COLUMNS,
+    LITERAL_COLUMNS,
     NOMINAL_CATEGORIES,
     ORDERED_CATEGORIES,
 )
@@ -68,10 +69,6 @@ PATIENT_COLUMN_DESCRIPTIONS: dict[str, str] = {
     COPD_TARGET: "COPD class",
     ALT_TARGET: "ALT (alanine aminotransferase) liver enzyme lab result",
 }
-
-
-# Columns whose values are codes users write literally; a query may only use a code they wrote.
-LITERAL_COLUMNS: frozenset[str] = frozenset({"diagnosis_code", COPD_TARGET})
 
 
 def patient_table_schema() -> TableSchema:

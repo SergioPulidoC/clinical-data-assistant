@@ -370,3 +370,17 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Evidence.** "CODP F" now gets that clarifying question, while "CODP D" (same typo, real
   class) still answers 2,232. On the query dev set (42 questions, including "COPD C/D" and
   "Dx D3"), accuracy stayed at 100%, so the check refused nothing legitimate.
+
+### A circular prediction question turned a COPD class into a diagnosis code
+
+- **Problem.** "Predict CODP for a patient with a COPD B" asks to predict a value the question
+  already gives. COPD class isn't a model input (it's what the model predicts), so extraction had
+  no field for it and put "COPD B" into the nearest code-like field: diagnosis code D1. The
+  evidence check passed, because "COPD B" is in the question; it never checked that the code
+  "D1" appears in those words. It was the same hole as the "CODP F" table bug, in another path.
+- **How we found it.** Testing the terminal chat by hand.
+- **Fix.** The list of code columns now lives in one place (`data/schema.py`) and is used by both
+  the query planner and the evidence check, so a diagnosis code must appear in the user's words
+  everywhere. Code also detects a target's value stated in the question ("COPD B", "ALT is
+  31.5"): if it's the value being asked for, Data Doctor explains there's nothing to predict;
+  if it's the other target, the prediction goes ahead with a note that it was ignored.
