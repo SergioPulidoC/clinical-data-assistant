@@ -156,6 +156,16 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **How we found it.** A unit test written for exactly that case failed.
 - **Fix.** Compound number words count only as the full number.
 
+### Typos in the question
+
+- **Problem.** Users make typos, and the evidence check compares against their exact words.
+- **What happens.** Most typos are harmless: the model understands "smoekr" or "55 yera old mal"
+  and quotes the typo verbatim, so the check passes. A misspelled number *word* ("sevnty-two") is
+  read correctly by the model, but code can't confirm the number, so the value is rejected.
+- **Why that's acceptable.** It fails safely: the value is treated as missing, filled with a
+  typical value, reported as assumed, and the user is asked for it. Fuzzy matching of number words
+  (Python's built-in `difflib`) would recover these cases and is a planned improvement.
+
 ### Hidden reasoning and memory limits slowed evaluation
 
 - **Problem.** All three candidates are "thinking" models that reason in hidden text first, which
