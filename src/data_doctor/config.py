@@ -1,12 +1,18 @@
-"""Project-wide settings: filesystem locations and the random seed."""
+"""Project-wide settings: filesystem locations, the random seed and the LLM to use."""
 
+import os
 from pathlib import Path
 
 # Every random step (splits, models, sampling, plots) takes this seed explicitly.
 SEED: int = 0
+
+# Chosen with the extraction eval (python -m data_doctor.evals.extraction); override with the
+# environment variable to try another Ollama model.
+LLM_MODEL: str = os.environ.get("DATA_DOCTOR_LLM_MODEL", "qwen3:14b")
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 RAW_DATA_DIR: Path = PROJECT_ROOT / "data" / "raw"
 PATIENT_CSV: Path = RAW_DATA_DIR / "patient_data.csv"
 DOCUMENTS_DIR: Path = RAW_DATA_DIR / "documents_data" / "markdowns"
 ARTIFACTS_DIR: Path = PROJECT_ROOT / "artifacts"
+EVALS_DIR: Path = PROJECT_ROOT / "evals"

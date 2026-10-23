@@ -1,0 +1,152 @@
+[
+  {
+    "id": "brief_copd",
+    "question": "What is the predicted value for chronic_obstructive_pulmonary_disease for a 55 year old male with a BMI of 27.5, who takes 3 medications, doesn't exercise, and has poor diet quality?",
+    "expected": {"age": 55, "sex": "Male", "bmi": 27.5, "medication_count": 3, "exercise_frequency": "None", "diet_quality": "Poor"}
+  },
+  {
+    "id": "brief_alt",
+    "question": "What is the predicted value for alanine_aminotransferases for a woman at 44 years, that has been in hospital for 5 days, readmitted, an athlete who lives in the centre of the city?",
+    "expected": {"age": 44, "sex": "Female", "days_hospitalized": 5, "readmitted": 1, "exercise_frequency": "High", "urban": 1}
+  },
+  {
+    "id": "female_smoker_bmi",
+    "question": "Predict COPD for a 67-year-old female smoker with a BMI of 31.2.",
+    "expected": {"age": 67, "sex": "Female", "smoker": "Yes", "bmi": 31.2}
+  },
+  {
+    "id": "man_bmi_only",
+    "question": "What would the ALT be for a man with BMI 22?",
+    "expected": {"sex": "Male", "bmi": 22}
+  },
+  {
+    "id": "sedentary_never_smoked_rural",
+    "question": "COPD risk for a sedentary 40 year old who has never smoked and lives in the countryside",
+    "expected": {"age": 40, "exercise_frequency": "None", "smoker": "No", "urban": 0}
+  },
+  {
+    "id": "runner_healthy_university",
+    "question": "Estimate ALT for a 30-year-old woman who runs every day, eats a very healthy diet and has a university degree.",
+    "expected": {"age": 30, "sex": "Female", "exercise_frequency": "High", "diet_quality": "Good", "education_level": "Tertiary"}
+  },
+  {
+    "id": "meds_days_not_readmitted",
+    "question": "Predict COPD for a patient on 7 medications who was hospitalized for 12 days and was not readmitted.",
+    "expected": {"medication_count": 7, "days_hospitalized": 12, "readmitted": 0}
+  },
+  {
+    "id": "low_income_primary",
+    "question": "What's the COPD class for a low-income 58 year old man with only primary education?",
+    "expected": {"income_bracket": "Low", "age": 58, "sex": "Male", "education_level": "Primary"}
+  },
+  {
+    "id": "wealthy_downtown",
+    "question": "Predict ALT for a wealthy 50-year-old woman living downtown.",
+    "expected": {"income_bracket": "High", "age": 50, "sex": "Female", "urban": 1}
+  },
+  {
+    "id": "trap_income_from_lifestyle",
+    "question": "Predict COPD for a 45-year-old lawyer who lives in a luxury apartment in the city centre.",
+    "expected": {"age": 45, "urban": 1}
+  },
+  {
+    "id": "trap_diagnosis_from_disease",
+    "question": "Predict ALT for a diabetic 62-year-old man with a BMI of 29.",
+    "expected": {"age": 62, "sex": "Male", "bmi": 29}
+  },
+  {
+    "id": "trap_bmi_from_obese",
+    "question": "Predict ALT for an obese 35 year old woman.",
+    "expected": {"age": 35, "sex": "Female"}
+  },
+  {
+    "id": "labs_and_code",
+    "question": "Predict COPD for a patient with diagnosis code D3, glucose of 145 and an albumin/globulin ratio of 0.8.",
+    "expected": {"diagnosis_code": "D3", "last_lab_glucose": 145, "albumin_globulin_ratio": 0.8}
+  },
+  {
+    "id": "number_words",
+    "question": "Predict COPD for a seventy-year-old man who takes five medications.",
+    "expected": {"age": 70, "sex": "Male", "medication_count": 5}
+  },
+  {
+    "id": "moderate_average",
+    "question": "ALT prediction for a 28 year old non-smoker who exercises a few times a week, average diet.",
+    "expected": {"age": 28, "smoker": "No", "exercise_frequency": "Moderate", "diet_quality": "Average"}
+  },
+  {
+    "id": "elderly_readmitted_middle_income",
+    "question": "COPD for an 80 year old woman, readmitted after 9 days in hospital, high school education, middle income.",
+    "expected": {"age": 80, "sex": "Female", "readmitted": 1, "days_hospitalized": 9, "education_level": "Secondary", "income_bracket": "Middle"}
+  },
+  {
+    "id": "rarely_junk_food",
+    "question": "Predict ALT for someone who rarely exercises and eats junk food every day.",
+    "expected": {"exercise_frequency": "Low", "diet_quality": "Poor"}
+  },
+  {
+    "id": "no_features",
+    "question": "Predict COPD for a typical patient.",
+    "expected": {}
+  },
+  {
+    "id": "bmi_glucose",
+    "question": "What is the ALT for a patient with BMI 18.5 and glucose 90?",
+    "expected": {"bmi": 18.5, "last_lab_glucose": 90}
+  },
+  {
+    "id": "smoker_only",
+    "question": "Predict COPD for a smoker.",
+    "expected": {"smoker": "Yes"}
+  },
+  {
+    "id": "trap_education_from_job",
+    "question": "Predict ALT for a 66-year-old retired teacher from a small village who smokes.",
+    "expected": {"age": 66, "urban": 0, "smoker": "Yes"}
+  },
+  {
+    "id": "all_features",
+    "question": "COPD prediction: male, 52, BMI 26.4, 2 meds, 3 days in hospital, not readmitted, glucose 110, exercises moderately, good diet, high income, tertiary education, urban, A/G ratio 0.45, diagnosis D2, non-smoker.",
+    "expected": {"sex": "Male", "age": 52, "bmi": 26.4, "medication_count": 2, "days_hospitalized": 3, "readmitted": 0, "last_lab_glucose": 110, "exercise_frequency": "Moderate", "diet_quality": "Good", "income_bracket": "High", "education_level": "Tertiary", "urban": 1, "albumin_globulin_ratio": 0.45, "diagnosis_code": "D2", "smoker": "No"}
+  },
+  {
+    "id": "trap_age_range",
+    "question": "Predict ALT for a woman in her forties.",
+    "expected": {"sex": "Female"}
+  },
+  {
+    "id": "no_education_never_exercises",
+    "question": "Predict COPD for a 59-year-old man with no formal education who never exercises.",
+    "expected": {"age": 59, "sex": "Male", "education_level": "None", "exercise_frequency": "None"}
+  },
+  {
+    "id": "readmitted_stay_bmi",
+    "question": "What ALT would you expect for a patient readmitted to hospital, 4 days stay, BMI of 33?",
+    "expected": {"readmitted": 1, "days_hospitalized": 4, "bmi": 33}
+  },
+  {
+    "id": "young_rural_athlete",
+    "question": "Predict COPD for a 23 yo female, BMI 20.1, athlete, lives in a rural area.",
+    "expected": {"age": 23, "sex": "Female", "bmi": 20.1, "exercise_frequency": "High", "urban": 0}
+  },
+  {
+    "id": "negations",
+    "question": "Predict ALT for a 47 year old man who isn't a smoker and wasn't readmitted.",
+    "expected": {"age": 47, "sex": "Male", "smoker": "No", "readmitted": 0}
+  },
+  {
+    "id": "poor_diet_one_med",
+    "question": "Predict COPD for a 61 year old with poor diet who takes 1 medication.",
+    "expected": {"age": 61, "diet_quality": "Poor", "medication_count": 1}
+  },
+  {
+    "id": "average_income",
+    "question": "Predict COPD for a 38-year-old woman, BMI 24, average income.",
+    "expected": {"age": 38, "sex": "Female", "bmi": 24, "income_bracket": "Middle"}
+  },
+  {
+    "id": "number_word_compound",
+    "question": "Estimate ALT for a seventy-two year old woman who takes twelve medications.",
+    "expected": {"age": 72, "sex": "Female", "medication_count": 12}
+  }
+]
