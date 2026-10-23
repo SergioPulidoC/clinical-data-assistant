@@ -354,3 +354,19 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Evidence.** In one conversation, "those women", "show them by diet quality as a chart",
   "what about men?", "what if her bmi were 31?" and "and her COPD?" were all answered correctly,
   each with the merged conditions in its description.
+
+### A question about a value that doesn't exist got an answer about another one
+
+- **Problem.** "How many CODP F patients are there?" answered "There are 2,232 CODP F patients",
+  which is the count for class D. COPD classes are A to D, and the planner's schema only allows
+  those, so the model was forced to pick a real class even though the user asked for one that
+  doesn't exist. The constraint that normally protects us had no way to say "that value isn't
+  in the data". The writer then reused the user's label for D's number.
+- **How we found it.** Testing the terminal chat by hand.
+- **Fix.** The same idea as the evidence check: for columns whose values users type as codes
+  (COPD class, diagnosis code), every code used in a filter must appear in the question as a
+  word. Otherwise nothing is computed, and the user is told which values exist and asked which
+  one they mean.
+- **Evidence.** "CODP F" now gets that clarifying question, while "CODP D" (same typo, real
+  class) still answers 2,232. On the query dev set (42 questions, including "COPD C/D" and
+  "Dx D3"), accuracy stayed at 100%, so the check refused nothing legitimate.

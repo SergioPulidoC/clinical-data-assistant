@@ -12,7 +12,7 @@ from data_doctor.agent.answer_writer import write_other_reply, write_table_answe
 from data_doctor.agent.conversation import refers_back, standalone_question, user_words
 from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.prediction import PredictionAnswer, answer_prediction
-from data_doctor.agent.query_planner import plan_query
+from data_doctor.agent.query_planner import UnknownValueError, plan_query
 from data_doctor.agent.router import Route, route_question
 from data_doctor.llm.base import LLMClient, Message
 from data_doctor.models.predictor import Prediction, Predictor
@@ -112,6 +112,8 @@ class Agent:
     def _table(self, question: str, previous_spec: QuerySpec | None = None) -> AgentAnswer:
         try:
             spec = plan_query(self.client, question, self.table)
+        except UnknownValueError as exc:
+            return AgentAnswer(Route.TABLE, str(exc), CLARIFICATION_SOURCE, question)
         except QuerySpecError:
             return AgentAnswer(Route.TABLE, QUERY_FAILED, SOURCE_LABELS[Route.TABLE], question)
         shown_question = question

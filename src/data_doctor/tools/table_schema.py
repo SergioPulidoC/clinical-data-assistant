@@ -26,6 +26,7 @@ class Column:
     description: str
     values: tuple[CategoryValue, ...] = ()
     whole_number: bool = False  # numeric columns that only hold integers (e.g. age)
+    literal: bool = False  # categorical values users type as-is (codes like "D3" or class "C")
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,10 @@ PATIENT_COLUMN_DESCRIPTIONS: dict[str, str] = {
 }
 
 
+# Columns whose values are codes users write literally; a query may only use a code they wrote.
+LITERAL_COLUMNS: frozenset[str] = frozenset({"diagnosis_code", COPD_TARGET})
+
+
 def patient_table_schema() -> TableSchema:
     """The patient table: every feature and both targets, with their allowed values."""
     columns = []
@@ -78,7 +83,8 @@ def patient_table_schema() -> TableSchema:
         if name in BINARY_COLUMNS:
             columns.append(Column(name, "categorical", description, (0, 1)))
         elif categories:
-            columns.append(Column(name, "categorical", description, categories))
+            literal = name in LITERAL_COLUMNS
+            columns.append(Column(name, "categorical", description, categories, literal=literal))
         else:
             whole = name in INTEGER_COLUMNS
             columns.append(Column(name, "numeric", description, whole_number=whole))

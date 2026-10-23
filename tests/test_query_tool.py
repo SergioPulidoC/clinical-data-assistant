@@ -5,7 +5,9 @@ import pandas as pd
 import pytest
 
 from data_doctor.agent.query_planner import (
+    UnknownValueError,
     asks_for_chart,
+    check_literal_values,
     plain_comparisons,
     plan_query,
     system_prompt,
@@ -244,3 +246,36 @@ def test_planner_ranges_are_converted_using_the_column_type():
 
 def test_comparison_symbols_are_rewritten_as_ascii():
     assert plain_comparisons("BMI≥30.5 & age≤38, sex≠Male") == "BMI>=30.5 & age<=38, sex!=Male"
+
+
+@pytest.mark.parametrize(
+    ("question", "column", "value"),
+    [
+        ("How many CODP F patients are there?", "chronic_obstructive_pulmonary_disease", "D"),
+        ("Patients with diagnosis D7?", "diagnosis_code", "D5"),
+    ],
+)
+def test_a_code_the_user_never_wrote_is_refused(question, column, value):
+    spec = QuerySpec("count", filters=(Filter(column, "==", value),))
+
+    with pytest.raises(UnknownValueError, match="The values that exist are"):
+        check_literal_values(spec, TABLE, question)
+
+
+@pytest.mark.parametrize(
+    ("question", "flt"),
+    [
+        (
+            "How many COPD class d patients?",
+            Filter("chronic_obstructive_pulmonary_disease", "==", "D"),
+        ),
+        (
+            "COPD C/D pts in the city?",
+            Filter("chronic_obstructive_pulmonary_disease", "in", ("C", "D")),
+        ),
+        ("Dx D3, how many?", Filter("diagnosis_code", "==", "D3")),
+        ("How many smokers?", Filter("smoker", "==", "Yes")),  # not a literal column
+    ],
+)
+def test_codes_the_user_wrote_are_accepted(question, flt):
+    check_literal_values(QuerySpec("count", filters=(flt,)), TABLE, question)

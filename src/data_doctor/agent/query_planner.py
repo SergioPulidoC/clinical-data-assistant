@@ -67,10 +67,17 @@ def system_prompt(table: TableSchema) -> str:
     )
 
 
+class UnknownValueError(QuerySpecError):
+    """Raised when a query uses a code the user never wrote (e.g. COPD class F doesn't exist)."""
+
+
 def plan_query(client: LLMClient, question: str, table: TableSchema) -> QuerySpec:
     """Ask the model for a query spec constrained to this table's columns and values.
 
     Raises:
+        UnknownValueError: If a filter uses a code (like a COPD class) the question doesn't
+            contain: the schema forces a valid code even when the user asked for one that
+            doesn't exist, so that code must be backed by the user's words.
         QuerySpecError: If the reply isn't a valid spec for the table.
     """
     response = client.chat(
@@ -84,4 +91,27 @@ def plan_query(client: LLMClient, question: str, table: TableSchema) -> QuerySpe
         data = json.loads(response.content)
     except json.JSONDecodeError as exc:
         raise QuerySpecError(f"Planner reply is not JSON: {response.content[:200]!r}") from exc
-    return replace(parse_spec(data, table), chart=asks_for_chart(question))
+    spec = parse_spec(data, table)
+    check_literal_values(spec, table, question)
+    return replace(spec, chart=asks_for_chart(question))
+
+
+def check_literal_values(spec: QuerySpec, table: TableSchema, question: str) -> None:
+    """Every code used in a filter on a literal column must appear in the question as a word.
+
+    Raises:
+        UnknownValueError: Naming the column's real values, so the user can pick one.
+    """
+    words = set(re.findall(r"[a-z0-9]+", question.lower()))
+    for flt in spec.filters:
+        column = table.column(flt.column)
+        if not column.literal:
+            continue
+        values = flt.value if isinstance(flt.value, tuple) else (flt.value,)
+        if any(str(value).lower() not in words for value in values):
+            allowed = ", ".join(map(str, column.values))
+            label = column.description.split(" (")[0]
+            raise UnknownValueError(
+                f"I couldn't match the {label} in your question to the data. "
+                f"The values that exist are: {allowed}. Which one do you mean?"
+            )
