@@ -9,6 +9,8 @@ SEED: int = 0
 # Chosen with the extraction eval (python -m data_doctor.evals.extraction); override with the
 # environment variable to try another Ollama model.
 LLM_MODEL: str = os.environ.get("DATA_DOCTOR_LLM_MODEL", "qwen3:14b")
+# Chosen by benchmark and size (see docs); small enough to stay loaded next to the LLM.
+EMBEDDING_MODEL: str = os.environ.get("DATA_DOCTOR_EMBEDDING_MODEL", "qwen3-embedding:0.6b")
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 RAW_DATA_DIR: Path = PROJECT_ROOT / "data" / "raw"

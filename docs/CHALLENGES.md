@@ -384,3 +384,38 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   everywhere. Code also detects a target's value stated in the question ("COPD B", "ALT is
   31.5"): if it's the value being asked for, Data Doctor explains there's nothing to predict;
   if it's the other target, the prediction goes ahead with a note that it was ignored.
+
+## 6. Searching the clinical notes
+
+### Chunks lost the context of their note
+
+- **Problem.** Notes are split into one chunk per section. For "What medications was the heart
+  attack patient taking?", the search returned Medications sections of patients with angina and
+  unexplained chest pain, and missed one of the three heart attack notes: a Medications section
+  lists drugs but never says why the patient takes them, so search matched "cardiac-looking
+  medications", not "heart attack".
+- **How we found it.** Looking at the top results for the brief's questions, and reading the
+  diagnoses of the notes they came from.
+- **Fix.** Every chunk is embedded with one line of note-level context in front: the document
+  type and the note's ICD-10 diagnoses, read by code from anywhere in the note (falling back to
+  the Diagnosis or Chief Complaint text). Sub-headings of all-in-one notes became their own
+  chunks. This is known as contextual retrieval. The quoted text stays the original section.
+- **Evidence.** The three heart attack notes moved to the top three results (0.72–0.76),
+  including one written as a single "Medical Summary" section, ahead of the angina and chest-pain
+  notes (0.67–0.70). Diabetes questions now rank the diabetic patients' notes first.
+
+### Similar is not the same as relevant
+
+- **Problem.** Search always returns the most similar chunks, whether or not they answer the
+  question. The angina and chest-pain notes score just below the real heart attack notes, too
+  close for a fixed cutoff to separate them reliably.
+- **Fix.** A relevance grader (an LLM yes/no check per retrieved chunk) decides what reaches the
+  answer, instead of a similarity threshold.
+
+### Skipping "non-clinical" sections was a mistake
+
+- **Problem.** The first index skipped the header and clinician information to reduce noise, but
+  "What is the email of the clinician who treated X?" is a fair question.
+- **Fix.** Every section is indexed; the context line lets a question like "the clinician who
+  treated the STEMI patient" find the right Clinician Information sections. In a real hospital
+  system, contact details would sit behind access controls.

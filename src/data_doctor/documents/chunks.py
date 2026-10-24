@@ -1,0 +1,112 @@
+"""Turn parsed notes into searchable chunks, each carrying the context it lost when cut out.
+
+A chunk is one section (or one "###" subsection) of one note. Its embedded text starts with
+the note's type and diagnoses, so "Medications" of a heart attack note can be found by a
+question about heart attack medications ("contextual retrieval").
+"""
+
+import re
+from dataclasses import dataclass
+
+from data_doctor.documents.parsing import Note
+
+# A diagnosis line: an ICD-10 code ("I21.0", "E11.9") followed by its description.
+_DIAGNOSIS_LINE = re.compile(r"\b([A-TV-Z]\d{2}(?:\.\d{1,4})?)\**\s*:\**\s*([^\n*]{3,120})")
+_SUBSECTION = re.compile(r"^###\s+(.+?)\s*:?\s*$", re.MULTILINE)
+MAX_DIAGNOSES: int = 4
+# Where to take a note's context from when it has no ICD-10 codes.
+CONTEXT_FALLBACK_SECTIONS: tuple[str, ...] = (
+    "Diagnosis",
+    "Assessment and Plan",
+    "Assessment & Plan",
+    "Chief Complaint",
+)
+
+
+@dataclass(frozen=True)
+class Chunk:
+    """One section or subsection of one note, ready to embed.
+
+    Attributes:
+        chunk_id: "<doc_id>#<section>", unique across the collection.
+        body: The section's own text (what an answer quotes).
+        text: What gets embedded: the note's context line, the section name and the body.
+    """
+
+    chunk_id: str
+    doc_id: str
+    section: str
+    body: str
+    text: str
+
+
+def build_chunks(notes: list[Note]) -> list[Chunk]:
+    """Chunks for every section and subsection of every note, in note order.
+
+    Nothing is skipped: even contact details can be asked about ("the clinician's email").
+    """
+    chunks = []
+    for note in notes:
+        context = note_context(note)
+        for section, body in note.sections.items():
+            for name, part in _split_subsections(section, body):
+                chunks.append(
+                    Chunk(
+                        chunk_id=f"{note.doc_id}#{name}",
+                        doc_id=note.doc_id,
+                        section=name,
+                        body=part,
+                        text=f"{context}\n{name}: {part}",
+                    )
+                )
+    return chunks
+
+
+def note_context(note: Note) -> str:
+    """The note's type and its diagnoses (ICD-10 lines found anywhere in the note)."""
+    text = "\n".join(note.sections.values())
+    diagnoses = []
+    for code, description in _DIAGNOSIS_LINE.findall(text):
+        entry = f"{code} {description.strip()}"
+        if entry not in diagnoses:
+            diagnoses.append(entry)
+    label = note.doc_type.capitalize()
+    if diagnoses:
+        return label + " · Diagnoses: " + "; ".join(diagnoses[:MAX_DIAGNOSES])
+    for source in CONTEXT_FALLBACK_SECTIONS:
+        line = _first_line(note, source)
+        if line:
+            return f"{label} · {source}: {line}"
+    return label
+
+
+def _first_line(note: Note, section: str) -> str | None:
+    """The first non-empty line of a section, without Markdown markers, if the note has it."""
+    body = next((b for s, b in note.sections.items() if base_section(s) == section), "")
+    for line in body.splitlines():
+        cleaned = re.sub(r"[*#`]+", "", line).strip(" -:")
+        if cleaned:
+            return cleaned[:120]
+    return None
+
+
+def base_section(section: str) -> str:
+    """The section name without the number added to repeated names ("Notes (2)" -> "Notes")."""
+    return re.sub(r" \(\d+\)$", "", section)
+
+
+def _split_subsections(section: str, body: str) -> list[tuple[str, str]]:
+    """The section's text before any "###" heading, then one part per "###" subsection."""
+    headings = list(_SUBSECTION.finditer(body))
+    if not headings:
+        return [(section, body)]
+    parts = []
+    intro = body[: headings[0].start()].strip()
+    if intro:
+        parts.append((section, intro))
+    for i, heading in enumerate(headings):
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(body)
+        text = body[heading.end() : end].strip()
+        if text:
+            parts.append((f"{section} › {heading.group(1).strip('* ')}", text))
+    return parts
