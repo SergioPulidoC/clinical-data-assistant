@@ -10,8 +10,16 @@ from dataclasses import dataclass
 
 from data_doctor.documents.parsing import Note
 
-# A diagnosis line: an ICD-10 code ("I21.0", "E11.9") followed by its description.
-_DIAGNOSIS_LINE = re.compile(r"\b([A-TV-Z]\d{2}(?:\.\d{1,4})?)\**\s*:\**\s*([^\n*]{3,120})")
+# A diagnosis line: an ICD-10 code ("I21.0", "E11.9") followed by its description. The
+# description must start with a letter: "B12: 250 pg/mL" is a lab value, not a diagnosis.
+DIAGNOSIS_LINE = re.compile(r"\b([A-TV-Z]\d{2}(?:\.\d{1,4})?)\**\s*:\**\s*([A-Za-z][^\n*]{2,119})")
+# Lab tests named like ICD-10 codes ("B12: Normal" is vitamin B12, not a diagnosis).
+LAB_LOOKALIKES: frozenset[str] = frozenset({"B12"})
+# The two-line form: "**Code:** E03.9" then "**Description:** Hypothyroidism, unspecified".
+CODE_THEN_DESCRIPTION = re.compile(
+    r"\*\*Code\**\s*:?\**\s*:?\s*([A-TV-Z]\d{2}(?:\.\d{1,4})?)\s*\n[\s*]*"
+    r"\*\*Description\**\s*:?\**\s*:?\s*([A-Za-z][^\n*]{2,119})"
+)
 _SUBSECTION = re.compile(r"^###\s+(.+?)\s*:?\s*$", re.MULTILINE)
 MAX_DIAGNOSES: int = 4
 # Where to take a note's context from when it has no ICD-10 codes.
@@ -62,14 +70,26 @@ def build_chunks(notes: list[Note]) -> list[Chunk]:
     return chunks
 
 
+def note_diagnoses(note: Note) -> list[tuple[str, str]]:
+    """The note's ICD-10 diagnoses as (code, description), found anywhere in it, in order.
+
+    Both formats appear: "I21.0: STEMI..." on one line, and "Code: E03.9" followed by
+    "Description: Hypothyroidism" on the next.
+    """
+    text = "\n".join(note.sections.values())
+    found: dict[tuple[str, str], None] = {}
+    for match in sorted(
+        [*CODE_THEN_DESCRIPTION.finditer(text), *DIAGNOSIS_LINE.finditer(text)],
+        key=lambda m: m.start(),
+    ):
+        if match.group(1)[:3] not in LAB_LOOKALIKES:
+            found[(match.group(1), match.group(2).strip())] = None
+    return list(found)
+
+
 def note_context(note: Note) -> str:
     """The note's type and its diagnoses (ICD-10 lines found anywhere in the note)."""
-    text = "\n".join(note.sections.values())
-    diagnoses = []
-    for code, description in _DIAGNOSIS_LINE.findall(text):
-        entry = f"{code} {description.strip()}"
-        if entry not in diagnoses:
-            diagnoses.append(entry)
+    diagnoses = [f"{code} {description}" for code, description in note_diagnoses(note)]
     label = note.doc_type.capitalize()
     if diagnoses:
         return label + " · Diagnoses: " + "; ".join(diagnoses[:MAX_DIAGNOSES])

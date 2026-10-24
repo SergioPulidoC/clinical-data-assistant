@@ -5,7 +5,13 @@ from datetime import date
 import numpy as np
 import pytest
 
-from data_doctor.documents.chunks import Chunk, base_section, build_chunks, note_context
+from data_doctor.documents.chunks import (
+    Chunk,
+    base_section,
+    build_chunks,
+    note_context,
+    note_diagnoses,
+)
 from data_doctor.documents.index import VectorIndex
 from data_doctor.documents.parsing import Note
 from data_doctor.llm.base import Embedder
@@ -125,3 +131,26 @@ def test_a_saved_index_is_reused_only_for_the_same_chunks_and_model(index, tmp_p
     assert VectorIndex.load(path, chunks, "another-model") is None
     changed = [*chunks[:-1], Chunk("x#y", "x", "y", "new", "new text")]
     assert VectorIndex.load(path, changed, "fake-model") is None
+
+
+def test_lab_values_that_look_like_codes_are_not_diagnoses():
+    context = note_context(
+        note("d", {"Lab Results": "**B12:** 250 pg/mL", "Dx": "E55.9: Vit D low"})
+    )
+
+    assert context == "Discharge summary · Diagnoses: E55.9 Vit D low"
+
+
+def test_two_line_code_and_description_diagnoses_are_found():
+    sections = {
+        "Diagnosis": "*   **Code**: E03.9\n*   **Description**: Hypothyroidism, unspecified"
+    }
+
+    assert note_diagnoses(note("d", sections)) == [("E03.9", "Hypothyroidism, unspecified")]
+    assert note_context(note("d", sections)).endswith(
+        "Diagnoses: E03.9 Hypothyroidism, unspecified"
+    )
+
+
+def test_vitamin_b12_results_are_not_diagnoses():
+    assert note_diagnoses(note("d", {"Lab Results": "**B12:** Normal."})) == []
