@@ -25,6 +25,8 @@ from data_doctor.evals.generation import (
     Candidate,
     generate_question,
     held_out_violations,
+    round_path,
+    round_rng_seed,
     write_candidates,
 )
 from data_doctor.tools.query_engine import run_query
@@ -253,10 +255,8 @@ def validate_question(question: str, spec: QuerySpec) -> list[str]:
 
 
 def candidates_path(round_: int) -> Path:
-    """Round 1 is the original set; later rounds are fresh sets with their own file."""
-    return (
-        CANDIDATES_PATH if round_ == 1 else CANDIDATES_PATH.with_stem(f"query_candidates_r{round_}")
-    )
+    """Where this round's candidates are written."""
+    return round_path(CANDIDATES_PATH, round_)
 
 
 def generate_candidates(only: str | None = None, round_: int = 1) -> list[Candidate]:
@@ -266,7 +266,7 @@ def generate_candidates(only: str | None = None, round_: int = 1) -> list[Candid
     but just that stratum's questions are generated and returned, without the brief anchors.
     Later rounds use a different seed and size (FRESH_CASES), for a fresh test set.
     """
-    rng = random.Random(SEED if round_ == 1 else f"{SEED}-round-{round_}")
+    rng = random.Random(round_rng_seed(round_, SEED))
     table, patients = patient_table_schema(), load_patients()
     candidates = [] if only else brief_anchors()
     n = -1

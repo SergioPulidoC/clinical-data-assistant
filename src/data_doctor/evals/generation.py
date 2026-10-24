@@ -48,6 +48,16 @@ class Candidate:
     stratum: str = ""  # optional key for the dev/test split; defaults to `expected`
 
 
+def round_path(path: Path, round_: int) -> Path:
+    """Round 1 uses the given file; a fresh round N (a new test set) gets "<stem>_rN"."""
+    return path if round_ == 1 else path.with_stem(f"{path.stem}_r{round_}")
+
+
+def round_rng_seed(round_: int, seed: int) -> int | str:
+    """Round 1 keeps the original seed (so its cases replay); later rounds get their own."""
+    return seed if round_ == 1 else f"{seed}-round-{round_}"
+
+
 def write_candidates(candidates: Sequence[Candidate], path: Path) -> None:
     """Save candidates as JSON for a person to review."""
     path.parent.mkdir(parents=True, exist_ok=True)

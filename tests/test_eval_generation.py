@@ -115,3 +115,12 @@ def test_malformed_generator_replies_are_retried(monkeypatch):
     question, problems = generation.generate_question("sys", "prompt", 0, validate=lambda q: [])
 
     assert (question, problems) == ("How many smokers?", [])
+
+
+def test_fresh_rounds_get_their_own_file_and_seed(tmp_path):
+    path = tmp_path / "grader_candidates.json"
+
+    assert generation.round_path(path, 1) == path  # round 1 replays the original set
+    assert generation.round_path(path, 2) == tmp_path / "grader_candidates_r2.json"
+    assert generation.round_rng_seed(1, 0) == 0
+    assert generation.round_rng_seed(2, 0) != generation.round_rng_seed(1, 0)
