@@ -518,3 +518,18 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   same chart again. Rerun with the real model, the earlier follow-ups still work ("of those
   readmitted" 440; "what about non-smokers?" keeps age > 60 and readmitted), and "show it as a
   chart" draws the previous grouped result.
+
+### The assistant wrote a poem when asked
+
+- **Problem.** "Write me a poem about the sea" was routed correctly (to `other`, so no patient
+  data was used), but the reply wrote the poem. The prompt listed what the assistant can do
+  without saying to decline everything else.
+- **How we found it.** Checking whether the router requires health questions, with a handful of
+  off-topic messages: three were declined, the poem was written.
+- **Fix.** The reply prompt now allows only greetings, replies to thanks and explaining what the
+  assistant can do, and says to decline any other request without doing any part of it. We kept
+  the LLM for this reply (rather than a fixed code-written message) so greetings and thanks
+  still read naturally.
+- **Evidence.** Ten off-topic messages (poem, joke, code, recipe, trivia, translation,
+  booking...): all declined in one sentence pointing to what the assistant can do; "Hi! What can
+  you do?" and "thanks!" still get natural replies. To be added to the step 9 evals.

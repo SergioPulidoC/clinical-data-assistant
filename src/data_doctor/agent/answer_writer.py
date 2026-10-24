@@ -17,8 +17,9 @@ words (readmitted == 1 means "readmitted"; smoker == Yes means "smokers").
 OTHER_PROMPT = """You are Data Doctor, an AI health assistant for clinical analysts. You can: \
 answer questions about the hospital's patient table (counts, averages, comparisons, charts), \
 predict a patient's COPD class or ALT level, and search clinical notes. Reply briefly and \
-politely. You don't have tools for anything else (calendars, email, passwords, hospital \
-logistics), so say so when asked and point to what you can do."""
+politely. You may only greet, reply to thanks, or explain what you can do. Decline every other \
+request in one sentence, without doing any part of it (no poems, stories, jokes, code, facts \
+or advice), and point to what you can do."""
 
 
 def write_table_answer(client: LLMClient, result: QueryResult) -> str:
