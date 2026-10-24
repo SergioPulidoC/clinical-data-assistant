@@ -1,0 +1,77 @@
+import pandas as pd
+
+from data_doctor.agent.extraction import Extraction
+from data_doctor.app.charts import probability_figure, query_figure
+from data_doctor.app.details import prediction_inputs, rejected_inputs
+from data_doctor.models.predictor import Prediction
+from data_doctor.tools.query_engine import QueryResult
+from data_doctor.tools.query_spec import Grouping, QuerySpec
+
+
+def grouped(table: pd.DataFrame, *groups: str) -> QueryResult:
+    spec = QuerySpec(metric="mean", group_by=tuple(Grouping(g) for g in groups), chart=True)
+    return QueryResult(table, matched=10, total=10, description="", chart=True, spec=spec)
+
+
+def prediction(probabilities: dict[str, float] | None = None, **fields: dict) -> Prediction:
+    handled = {"used_inputs": {}, "assumed": {}, "ignored": {}, "out_of_range": {}} | fields
+    value = None if probabilities else 30.0
+    return Prediction("target", value, probabilities, **handled)
+
+
+def test_a_grouped_result_draws_one_bar_per_group():
+    table = pd.DataFrame({"readmitted": [0, 1], "count": [7000, 3000]})
+
+    figure = query_figure(grouped(table, "readmitted"))
+
+    assert list(figure.data[0].x) == ["0", "1"]  # flags shown as labels, not a numeric axis
+    assert list(figure.data[0].y) == [7000, 3000]
+    assert figure.layout.yaxis.title.text == "count"
+
+
+def test_several_measures_get_their_own_panel_and_scale():
+    table = pd.DataFrame({"readmitted": [0, 1], "glucose": [100.2, 100.6], "ratio": [0.5, 0.51]})
+
+    figure = query_figure(grouped(table, "readmitted"))
+
+    assert {a.text for a in figure.layout.annotations} == {"glucose", "ratio"}
+    assert figure.layout.yaxis2.matches is None
+
+
+def test_a_second_grouping_becomes_the_bar_color():
+    table = pd.DataFrame({"sex": ["F", "F", "M", "M"], "smoker": ["No", "Yes"] * 2, "n": range(4)})
+
+    figure = query_figure(grouped(table, "sex", "smoker"))
+
+    assert [trace.name for trace in figure.data] == ["No", "Yes"]
+
+
+def test_single_numbers_have_no_chart():
+    result = QueryResult(pd.DataFrame({"count": [2961]}), 2961, 10000, "", chart=True)
+
+    assert query_figure(result) is None
+
+
+def test_class_probabilities_are_drawn_and_numeric_predictions_are_not():
+    figure = probability_figure(prediction({"B": 0.3, "A": 0.7}))
+
+    assert list(figure.data[0].y) == ["A", "B"]
+    assert list(figure.data[0].x) == [0.7, 0.3]
+    assert probability_figure(prediction()) is None
+
+
+def test_inputs_say_how_each_value_was_handled():
+    extraction = Extraction({"bmi": 45.0}, {"bmi": "BMI of 45"}, {"income": "not in the message"})
+    result = prediction(
+        used_inputs={"bmi": 45.0},
+        assumed={"age": 50},
+        ignored={"smoker": "Yes"},
+        out_of_range={"bmi": (18.5, 40.0)},
+    )
+
+    rows = prediction_inputs(result, extraction).set_index("input")["how it was handled"]
+
+    assert rows["bmi"] == 'from your message: "BMI of 45" (outside the training range 18.5 to 40)'
+    assert rows["age"].startswith("not given")
+    assert rows["smoker"].startswith("ignored")
+    assert rejected_inputs(extraction) == ["income: not in the message"]
