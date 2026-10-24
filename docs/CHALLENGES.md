@@ -453,3 +453,46 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   so the check (correctly, by its rule) replaced the whole sentence with a code template.
 - **Fix.** The share of the whole table (matched ÷ total) is computed by code and allowed, since
   code can verify it. Any other new number is still rejected.
+
+### The grader eval's first test failed, mostly on answer-key bugs
+
+- **Problem.** The grader eval scores which excerpts the grader keeps against an answer key
+  computed by code: the asked section of every note with the condition's ICD-10 code. Dev
+  passed (precision 0.885, recall 0.974, general questions 3/3), but the first test **failed**:
+  precision 0.874, recall 1.0, general questions 4/4, brief anchors 2/3.
+- **How we found it.** Going through every "wrong" excerpt by hand. Most were errors in the key,
+  not the grader: notes 394 (E03.9) and 279 (K85.9) write their code on one line and the
+  description on the next ("Code: E03.9" / "Description: ..."), a format the parser missed, so
+  about 29 notes had no diagnosis context at all; "B12: Normal" (a vitamin lab) was read as an
+  ICD-10 code; note 169 is J20 acute bronchitis, but bronchitis was only J40. The failed anchor
+  was note 381: a diabetic patient whose treatment plan is rest and analgesics for a headache.
+- **Fix.** The parser reads both code formats and ignores lab names that look like codes (the
+  index was rebuilt: 148 of 150 notes now have diagnoses). Bronchitis covers J40 and J20. We
+  decided a section only counts if it addresses the condition, so the diabetes anchor requires
+  the plan to mention it (diabetes, metformin, insulin, glucose or HbA1c). Because the test had
+  been seen, its generated cases moved to dev and a fresh round-2 test set was generated and
+  reviewed.
+- **Evidence.** Dev with the fixes (21 cases): precision 0.95, recall 0.99, general questions
+  5/5.
+
+### The grader's second test failed on recall
+
+- **Problem.** The fresh round-2 test (14 cases, run once) **failed**: precision 0.95, recall
+  **0.70** (target 0.80), general questions 4/4, brief anchors 3/3.
+- **How we found it.** Again by reading every miss. Two causes:
+  - *The answer key, the note 381 problem again.* It counts any note with the code, even when
+    the condition is a side diagnosis. "High blood pressure follow-up" expected notes 160 and 92,
+    whose follow-ups are about pneumonia and migraine; "high cholesterol treatment plan" expected
+    note 42's plan, which is about gallbladder surgery (the grader kept its medication list with
+    atorvastatin instead). By our own rule, the grader was right.
+  - *Real grader errors.* "PT w/ pneumonia-give me labs? CBC, BMP, CRP, procalcitonin?" kept
+    labs of two cough patients without pneumonia (they list CBC and CRP) and dropped real
+    pneumonia labs (recall 0.45): the test names distracted it from the condition. It also
+    missed note 162's asthma plan (an albuterol inhaler).
+- **Result.** Recorded as a **FAIL at recall 0.70**. Re-scoring with the answer key corrected
+  gives about 0.82, but that correction was made after seeing the results, so it is analysis,
+  not a test score. Precision held up: answers rarely include the wrong patients; the weakness
+  is leaving some relevant notes out.
+- **With another week.** An answer key that counts only the condition a note is about (its main
+  diagnosis, or a section that mentions it), and a grader prompt that judges by the patient's
+  condition rather than the tests or drugs named; then iterate on dev and run a fresh round 3.
