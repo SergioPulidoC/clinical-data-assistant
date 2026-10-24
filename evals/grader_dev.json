@@ -1,0 +1,280 @@
+[
+  {
+    "id": "none_clinician_22",
+    "question": "Any updts on flu vacs? Cuz & symptoms, diagn, tx, preve?",
+    "expected": {
+      "kind": "none",
+      "topic": "influenza vaccination"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "none"
+  },
+  {
+    "id": "none_typical_16",
+    "question": "What are the common symptoms, risk factors, diagnostic methods, and treatment options for osteoporosis?",
+    "expected": {
+      "kind": "none",
+      "topic": "osteoporosis"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "none_typical_19",
+    "question": "What are the typical symptoms, causes, diagnostic methods, treatment options, and preventive measures for celiac disease?",
+    "expected": {
+      "kind": "none",
+      "topic": "celiac disease"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "section_clinician_11",
+    "question": "pt RA lab rslts? want labs for rheumatoid arthritis?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "M05",
+        "M06"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "section_clinician_13",
+    "question": "lab results for pt with pneumonia?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J18"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "section_clinician_14",
+    "question": "Pt with low vitt d, what is the tx plan?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E55"
+      ],
+      "section": "Treatment Plan"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_01",
+    "question": "What imaging studies were performed for the patient(s) with hypothyroidism as noted in their clinical records?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E03"
+      ],
+      "section": "Imaging Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_04",
+    "question": "What medications is the patient taking for high cholesterol?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E78"
+      ],
+      "section": "Medications"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_03",
+    "question": "What imaging results are available for the patient with high blood pressure?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "I10"
+      ],
+      "section": "Imaging Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_05",
+    "question": "What are the lab results for the patients whose notes mention acute pancreatitis?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "K85"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_07",
+    "question": "What imaging results are available for the patient(s) noted to have vitamin D deficiency?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E55"
+      ],
+      "section": "Imaging Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "none_clinician_21",
+    "question": "Gout: pts? sx, dx, treament, prevention?",
+    "expected": {
+      "kind": "none",
+      "topic": "gout"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "none"
+  },
+  {
+    "id": "none_typical_18",
+    "question": "What are the common side effects of the influenza vaccine and how can they be managed?",
+    "expected": {
+      "kind": "none",
+      "topic": "influenza vaccination"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "none_typical_17",
+    "question": "What are the common symptoms, causes, diagnostic methods, treatment options, and prevention strategies for shingles?",
+    "expected": {
+      "kind": "none",
+      "topic": "shingles"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "section_clinician_10",
+    "question": "yo pt hx bronchitis, what f/u instrcutions?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J40",
+        "J20"
+      ],
+      "section": "Follow-up Instructions"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "section_clinician_12",
+    "question": "What are the follow-up instrctons for pt(s) w/ acute pancreatitis?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "K85"
+      ],
+      "section": "Follow-up Instructions"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_06",
+    "question": "What is the treatment plan for the patient(s) with hypothyroidism?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E03"
+      ],
+      "section": "Treatment Plan"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_09",
+    "question": "What medications is the patient with lupus taking?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "M32"
+      ],
+      "section": "Medications"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_00",
+    "question": "What are the follow-up instructions for patients with lupus?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "M32"
+      ],
+      "section": "Follow-up Instructions"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_08",
+    "question": "What is the treatment plan for patients who have acute pancreatitis?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "K85"
+      ],
+      "section": "Treatment Plan"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "section_typical_02",
+    "question": "What medications are the patient(s) with type 2 diabetes taking?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E11"
+      ],
+      "section": "Medications"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  }
+]

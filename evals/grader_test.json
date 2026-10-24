@@ -1,0 +1,183 @@
+[
+  {
+    "id": "brief_heart_attack_meds",
+    "question": "What medications was the heart attack patient taking?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "I21"
+      ],
+      "section": "Medications"
+    },
+    "source": "brief",
+    "style": "brief",
+    "stratum": "section"
+  },
+  {
+    "id": "brief_allergy_symptoms",
+    "question": "What are the symptoms of seasonal allergies?",
+    "expected": {
+      "kind": "none"
+    },
+    "source": "brief",
+    "style": "brief",
+    "stratum": "none"
+  },
+  {
+    "id": "brief_diabetic_treatment",
+    "question": "Summarize the treatment plan for diabetic patients.",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E11"
+      ],
+      "section": "Treatment Plan",
+      "mentions": "diabet|metformin|insulin|glucose|hba1c"
+    },
+    "source": "brief",
+    "style": "brief",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_typical_00",
+    "question": "What are the follow-up instructions for a patient with pneumonia?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J18"
+      ],
+      "section": "Follow-up Instructions"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_typical_01",
+    "question": "What is the treatment plan for the patient with asthma?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J45"
+      ],
+      "section": "Treatment Plan"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_typical_02",
+    "question": "Can you pull the lab results for any patients whose clinical notes mention pneumonia?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J18"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_typical_03",
+    "question": "What are the recent lab results for patients with hypothyroidism?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E03"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_clinician_04",
+    "question": "What are the followup instrucctions for pt with high blood pressure?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "I10"
+      ],
+      "section": "Follow-up Instructions"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_clinician_05",
+    "question": "Tx plan for pt w/ high chol? (hyperlipidemia)",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "E78"
+      ],
+      "section": "Treatment Plan"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_section_clinician_06",
+    "question": "PT w/ pneumonia-give me labs?  CBC, BMP, CRP, procalcitonin?",
+    "expected": {
+      "kind": "section",
+      "codes": [
+        "J18"
+      ],
+      "section": "Lab Results"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "section"
+  },
+  {
+    "id": "r2_none_typical_07",
+    "question": "What are the most common side effects of the annual influenza vaccine, and how can they be managed or prevented?",
+    "expected": {
+      "kind": "none",
+      "topic": "influenza vaccination"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "r2_none_typical_08",
+    "question": "What are the common symptoms, underlying causes, diagnostic methods, and typical treatment and prevention strategies for seasonal allergic rhinitis?",
+    "expected": {
+      "kind": "none",
+      "topic": "seasonal allergies"
+    },
+    "source": "generated",
+    "style": "typical",
+    "stratum": "none"
+  },
+  {
+    "id": "r2_none_clinician_09",
+    "question": "What are common symptoms, causes, dx, tx, or prevention for osteoporosi in pts?",
+    "expected": {
+      "kind": "none",
+      "topic": "osteoporosis"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "none"
+  },
+  {
+    "id": "r2_none_clinician_10",
+    "question": "What are the main symptoms of eczema, how to diagnose, and best initial therapy?",
+    "expected": {
+      "kind": "none",
+      "topic": "eczema"
+    },
+    "source": "generated",
+    "style": "clinician",
+    "stratum": "none"
+  }
+]
