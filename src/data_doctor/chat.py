@@ -7,7 +7,7 @@ import sys
 
 from data_doctor.agent.agent import AgentAnswer
 from data_doctor.agent.factory import build_agent
-from data_doctor.llm.base import Message
+from data_doctor.agent.session import ChatSession
 
 WELCOME = """Data Doctor is ready. Ask about the patient table, request a COPD or ALT \
 prediction, or ask a medical question.
@@ -35,10 +35,8 @@ def main() -> None:
     """Read messages until the user exits, answering each with the conversation so far."""
     sys.stdout.reconfigure(encoding="utf-8")
     print("Loading data, models and the language model...")
-    agent = build_agent()
+    session = ChatSession(build_agent())
     print(WELCOME)
-    history: list[Message] = []
-    previous: AgentAnswer | None = None
     while True:
         try:
             message = input("\nYou: ").strip()
@@ -49,17 +47,11 @@ def main() -> None:
         if message.lower() in EXIT_WORDS:
             break
         if message.lower() == "reset":
-            history.clear()
-            previous = None
+            session.reset()
             print("Started a new conversation.")
             continue
-        answer = agent.answer(message, history, previous)
-        previous = answer
+        answer = session.ask(message)
         print(f"\nData Doctor: {format_answer(message, answer)}")
-        history += [
-            {"role": "user", "content": message},
-            {"role": "assistant", "content": answer.text},
-        ]
     print("Goodbye!")
 
 

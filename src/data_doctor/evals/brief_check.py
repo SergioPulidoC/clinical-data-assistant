@@ -8,6 +8,7 @@ import time
 
 from data_doctor.agent.agent import AgentAnswer
 from data_doctor.agent.factory import build_agent
+from data_doctor.agent.session import ChatSession
 from data_doctor.chat import format_answer
 from data_doctor.evals.routing_generation import BRIEF_QUESTIONS
 
@@ -31,14 +32,10 @@ def main() -> None:
         start = time.perf_counter()
         show(question, agent.answer(question), time.perf_counter() - start)
     first, follow_up = FOLLOW_UP
-    first_answer = agent.answer(first)
-    history = [
-        {"role": "user", "content": first},
-        {"role": "assistant", "content": first_answer.text},
-    ]
-    show(first, first_answer, 0.0)
+    session = ChatSession(agent)
+    show(first, session.ask(first), 0.0)
     start = time.perf_counter()
-    show(follow_up, agent.answer(follow_up, history, first_answer), time.perf_counter() - start)
+    show(follow_up, session.ask(follow_up), time.perf_counter() - start)
 
 
 if __name__ == "__main__":
