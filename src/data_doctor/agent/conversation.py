@@ -33,6 +33,21 @@ def refers_back(message: str) -> bool:
     return REFERS_BACK.search(message) is not None
 
 
+# "of those", "them", "these patients"... in a follow-up about the same patients.
+_GROUP_REFERENCE = re.compile(
+    r"\b(?:of\s+)?(?:those|these|them|they)(?:\s+patients|\s+people|\s+ones)?\b", re.IGNORECASE
+)
+
+
+def without_references(message: str) -> str:
+    """The follow-up with references to earlier patients replaced by plain "patients".
+
+    Code merges the earlier conditions in; the planner just gets a plain question
+    ("how many of those were readmitted?" -> "how many patients were readmitted?").
+    """
+    return _GROUP_REFERENCE.sub("patients", message)
+
+
 RETRY_NOTE = (
     "The latest message is a follow-up: it is NOT standalone. You must rewrite it, adding the "
     "earlier conditions it refers to."

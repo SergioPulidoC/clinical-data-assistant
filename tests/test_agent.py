@@ -59,32 +59,34 @@ def route(name: str) -> str:
     return json.dumps({"route": name})
 
 
-def query_result(table: pd.DataFrame, matched: int = 2961) -> QueryResult:
-    return QueryResult(table=table, matched=matched, total=10000, description="", chart=False)
+def query_result(table: pd.DataFrame, matched: int = 2961, description: str = "") -> QueryResult:
+    return QueryResult(
+        table=table, matched=matched, total=10000, description=description, chart=False
+    )
 
 
 # --- answer writer ---------------------------------------------------------------------------
 
 
-def test_numbers_from_the_result_question_and_percentages_are_supported():
-    result = query_result(pd.DataFrame({"share": [0.2961]}))
-
-    assert (
-        unsupported_numbers("29.6% of the 10,000 patients over 40 smoke", result, "over 40?") == []
+def test_numbers_from_the_result_description_and_percentages_are_supported():
+    result = query_result(
+        pd.DataFrame({"share": [0.2961]}), description="Patients where age > 40 (2,961 of 10,000)"
     )
+
+    assert unsupported_numbers("29.6% of the 10,000 patients over 40 smoke", result) == []
 
 
 def test_invented_numbers_are_caught():
     result = query_result(pd.DataFrame({"count": [2961]}))
 
-    assert unsupported_numbers("There are 3,100 smokers", result, "How many smokers?") == [3100.0]
+    assert unsupported_numbers("There are 3,100 smokers", result) == [3100.0]
 
 
 def test_an_invented_number_falls_back_to_a_code_written_answer():
     result = query_result(pd.DataFrame({"count": [2961]}))
     llm = ScriptedLLM("There are about 3,000 smokers.")
 
-    assert write_table_answer(llm, "How many smokers?", result) == "The count is 2,961."
+    assert write_table_answer(llm, result) == "The count is 2,961."
 
 
 def test_fallback_formats_shares_as_percentages():
@@ -374,3 +376,10 @@ def test_a_code_from_a_different_field_is_not_evidence_for_a_diagnosis():
         "Predict CODP for a patient with a COPD B", "diagnosis_code", "D1", "COPD B"
     )
     assert check_evidence("pt with dx D3", "diagnosis_code", "D3", "dx D3") is None
+
+
+def test_the_matched_share_of_the_whole_table_is_a_verifiable_number():
+    result = query_result(pd.DataFrame({"count": [440]}), matched=440)
+
+    assert unsupported_numbers("440 patients, 4.4% of all 10,000", result) == []
+    assert unsupported_numbers("440 patients, 5.1% of all 10,000", result) == [5.1]

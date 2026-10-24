@@ -9,12 +9,20 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from data_doctor.agent.answer_writer import write_other_reply, write_table_answer
-from data_doctor.agent.conversation import refers_back, standalone_question, user_words
+from data_doctor.agent.conversation import (
+    refers_back,
+    standalone_question,
+    user_words,
+    without_references,
+)
 from data_doctor.agent.extraction import Extraction
+from data_doctor.agent.notes_answer import answer_from_notes
 from data_doctor.agent.prediction import PredictionAnswer, answer_prediction
 from data_doctor.agent.query_planner import UnknownValueError, plan_query
 from data_doctor.agent.router import Route, route_question
-from data_doctor.llm.base import LLMClient, Message
+from data_doctor.documents.collection import NoteCollection
+from data_doctor.documents.index import Hit
+from data_doctor.llm.base import Embedder, LLMClient, Message
 from data_doctor.models.predictor import Prediction, Predictor
 from data_doctor.tools.query_engine import QueryResult, describe_filters, run_query
 from data_doctor.tools.query_spec import QuerySpec, QuerySpecError, merge_follow_up
@@ -27,9 +35,12 @@ SOURCE_LABELS: dict[Route, str] = {
     Route.OTHER: "Source: general conversation (no patient data used)",
 }
 DOCUMENTS_PENDING = (
-    "That question needs the clinical notes. Searching them is not available yet in this "
-    "version of Data Doctor."
+    "That question needs the clinical notes, which aren't loaded in this session of Data Doctor."
 )
+NOTES_SOURCES: dict[str, str] = {
+    "general": "Source: general medical knowledge (the clinical notes don't cover this)",
+    "no_match": "Source: the clinical notes (no note matches the question)",
+}
 QUERY_FAILED = (
     "I couldn't turn that into a query on the patient table. Could you rephrase it, naming "
     "the patient attributes you're interested in?"
@@ -53,6 +64,7 @@ class AgentAnswer:
         query: The table result, for table answers (the UI can show it or chart it).
         predictions: The model predictions, for prediction answers.
         extraction: The patient facts behind the predictions (follow-ups build on them).
+        excerpts: The note excerpts behind a notes answer (the UI can show them as citations).
     """
 
     route: Route
@@ -62,6 +74,7 @@ class AgentAnswer:
     query: QueryResult | None = None
     predictions: tuple[Prediction, ...] = field(default_factory=tuple)
     extraction: Extraction | None = None
+    excerpts: tuple[Hit, ...] = field(default_factory=tuple)
 
 
 class Agent:
@@ -73,11 +86,15 @@ class Agent:
         predictor: Predictor,
         patients: pd.DataFrame,
         table: TableSchema,
+        notes: NoteCollection | None = None,
+        embedder: Embedder | None = None,
     ) -> None:
         self.client = client
         self.predictor = predictor
         self.patients = patients
         self.table = table
+        self.notes = notes
+        self.embedder = embedder
 
     def answer(
         self,
@@ -105,13 +122,16 @@ class Agent:
         if route is Route.PREDICTION:
             return self._prediction(question, history, message)
         if route is Route.DOCUMENTS:
-            return AgentAnswer(route, DOCUMENTS_PENDING, SOURCE_LABELS[route], question)
+            return self._documents(question)
         reply = write_other_reply(self.client, message)
         return AgentAnswer(route, reply, SOURCE_LABELS[route], question)
 
     def _table(self, question: str, previous_spec: QuerySpec | None = None) -> AgentAnswer:
+        # A follow-up's references ("of those") become plain "patients" for the planner; code
+        # merges the earlier conditions back in.
+        to_plan = without_references(question) if previous_spec is not None else question
         try:
-            spec = plan_query(self.client, question, self.table)
+            spec = plan_query(self.client, to_plan, self.table)
         except UnknownValueError as exc:
             return AgentAnswer(Route.TABLE, str(exc), CLARIFICATION_SOURCE, question)
         except QuerySpecError:
@@ -123,7 +143,7 @@ class Agent:
                 about = describe_filters(previous_spec.filters)
                 shown_question = f"{question} (about the previous patients: {about})"
         result = run_query(self.patients, spec, self.table)
-        text = write_table_answer(self.client, question, result)
+        text = write_table_answer(self.client, result)
         source = f"{SOURCE_LABELS[Route.TABLE]}. {result.description}"
         return AgentAnswer(Route.TABLE, text, source, shown_question, query=result)
 
@@ -149,3 +169,14 @@ class Agent:
             Route.PREDICTION, prediction.text, source, shown_question,
             predictions=prediction.predictions, extraction=prediction.extraction,
         )  # fmt: skip
+
+    def _documents(self, question: str) -> AgentAnswer:
+        if self.notes is None or self.embedder is None:
+            return AgentAnswer(Route.DOCUMENTS, DOCUMENTS_PENDING, CLARIFICATION_SOURCE, question)
+        answer = answer_from_notes(self.client, self.embedder, self.notes, question)
+        if answer.kind == "notes":
+            cited = ", ".join(dict.fromkeys(hit.chunk.doc_id for hit in answer.excerpts))
+            source = f"{SOURCE_LABELS[Route.DOCUMENTS]}: {cited}"
+        else:
+            source = NOTES_SOURCES[answer.kind]
+        return AgentAnswer(Route.DOCUMENTS, answer.text, source, question, excerpts=answer.excerpts)

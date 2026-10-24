@@ -4,15 +4,15 @@ from data_doctor.agent.evidence import numbers_in
 from data_doctor.llm.base import LLMClient
 from data_doctor.tools.query_engine import QueryResult
 
-TABLE_ANSWER_PROMPT = """You answer a clinical analyst's question from a query result that \
-code has already computed. Write 1 to 3 plain sentences that answer the question directly.
+# The writer never sees the user's question: it describes what was computed, so it can't echo
+# a condition from the question that the query didn't apply.
+TABLE_ANSWER_PROMPT = """You describe a result that code has already computed from a patient \
+table, for a clinical analyst. Write 1 to 3 plain sentences.
 Rules:
-- Use only numbers that appear in the result. Never calculate new numbers.
-- A "share" is a fraction; you may write it as a percentage (0.296 -> 29.6%).
-- Name the group of patients exactly as the result's description defines it (its conditions), \
-not as the question words it. If the question mentions a condition the description doesn't \
-include, don't claim it.
-- Don't describe how the query was built; that is shown separately."""
+- Name the group of patients exactly as the description defines it (its conditions), in plain \
+words (readmitted == 1 means "readmitted"; smoker == Yes means "smokers").
+- Use only numbers that appear in the description or the result. Never calculate new numbers.
+- A "share" is a fraction; you may write it as a percentage (0.296 -> 29.6%)."""
 
 OTHER_PROMPT = """You are Data Doctor, an AI health assistant for clinical analysts. You can: \
 answer questions about the hospital's patient table (counts, averages, comparisons, charts), \
@@ -21,27 +21,27 @@ politely. You don't have tools for anything else (calendars, email, passwords, h
 logistics), so say so when asked and point to what you can do."""
 
 
-def write_table_answer(client: LLMClient, question: str, result: QueryResult) -> str:
-    """The model's summary of the result, or a code-written one if it used an unknown number."""
+def write_table_answer(client: LLMClient, result: QueryResult) -> str:
+    """The model's description of the result, or a code-written one if it used an unknown number."""
     response = client.chat(
         [
             {"role": "system", "content": TABLE_ANSWER_PROMPT},
             {
                 "role": "user",
-                "content": f"Question: {question}\n\nResult ({result.description}):\n"
+                "content": f"Description: {result.description}\n\nResult:\n"
                 f"{result.table.to_string(index=False)}",
             },
         ]
     )
     text = response.content.strip()
-    if text and not unsupported_numbers(text, result, question):
+    if text and not unsupported_numbers(text, result):
         return text
     return fallback_table_answer(result)
 
 
-def unsupported_numbers(text: str, result: QueryResult, question: str) -> list[float]:
-    """Numbers in the text that don't appear in the result or the question."""
-    allowed = _allowed_numbers(result, question)
+def unsupported_numbers(text: str, result: QueryResult) -> list[float]:
+    """Numbers in the text that don't appear in the result or its description."""
+    allowed = _allowed_numbers(result)
     return [
         number
         for number in numbers_in(text)
@@ -71,9 +71,11 @@ def write_other_reply(client: LLMClient, message: str) -> str:
     return response.content.strip()
 
 
-def _allowed_numbers(result: QueryResult, question: str) -> list[float]:
+def _allowed_numbers(result: QueryResult) -> list[float]:
     numbers = [float(result.matched), float(result.total)]
-    numbers += numbers_in(question)
+    if result.total:  # the matched share of the whole table, which code can verify
+        numbers += [result.matched / result.total, 100 * result.matched / result.total]
+    numbers += numbers_in(result.description)
     for column in result.table.columns:
         for value in result.table[column]:
             if isinstance(value, int | float) and value == value:  # skip NaN

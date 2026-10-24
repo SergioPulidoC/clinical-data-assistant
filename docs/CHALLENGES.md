@@ -419,3 +419,37 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Fix.** Every section is indexed; the context line lets a question like "the clinician who
   treated the STEMI patient" find the right Clinician Information sections. In a real hospital
   system, contact details would sit behind access controls.
+
+### Answers from the notes needed checks of their own
+
+- **Problem.** Retrieved excerpts are only candidates; an answer could still cite a note that
+  wasn't retrieved or misquote a dose.
+- **Fix.** A grader keeps only the excerpts that answer the question (one call for all
+  candidates, allowed to name only real excerpts). The answer must cite every fact with its note
+  id, and code checks that every cited note was among the excerpts and every number appears in
+  them; otherwise the excerpts are quoted as they are. Age and sex conditions ("over 60") are
+  applied by code before the search, from ages parsed out of the dates of birth.
+- **Evidence.** "What medications was the heart attack patient taking?" answers for the three
+  heart attack patients separately; all 14 medications, doses, frequencies and durations match
+  the source notes. "Symptoms of seasonal allergies" gets a labeled general-knowledge answer.
+  "Diabetic patients over 60" says no note matches, and that the matching patients are 38-48.
+
+### The table answer writer repeated the user's question as fact
+
+- **Problem.** For "And how many of those were readmitted?", the planner dropped the
+  readmission condition in one run, and the writer still answered "1,213 were readmitted",
+  despite a rule to describe the group as the query defined it. The writer saw the question, so
+  it echoed the question's conditions.
+- **Fix.** Two structural changes. The writer no longer sees the question: it describes the
+  code-written description and the result, so it can only state conditions the query applied.
+  And for table follow-ups, code replaces "of those" or "them" with "patients" before planning,
+  so the planner reads a plain question while code merges the earlier conditions back in.
+- **Evidence.** Three follow-ups ("how many of those were readmitted", "show them by diet
+  quality as a chart", "how many of these patients are women"), three runs each: all 9 correct.
+
+### The number check rejected a correct percentage
+
+- **Problem.** The writer added "4.4% of the total 10,000 patients", a number not in the result,
+  so the check (correctly, by its rule) replaced the whole sentence with a code template.
+- **Fix.** The share of the whole table (matched ÷ total) is computed by code and allowed, since
+  code can verify it. Any other new number is still rejected.
