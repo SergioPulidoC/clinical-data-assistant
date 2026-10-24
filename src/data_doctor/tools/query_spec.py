@@ -180,6 +180,20 @@ def merge_follow_up(previous: QuerySpec, follow_up: QuerySpec) -> QuerySpec:
     return replace(follow_up, filters=kept + follow_up.filters)
 
 
+def repeat_follow_up(previous: QuerySpec, follow_up: QuerySpec) -> QuerySpec:
+    """The previous query again, for other patients or as a chart ("same for males").
+
+    Filters merge as in `merge_follow_up`; the computation (metric, targets, grouping, chart)
+    stays the previous one, unless the follow-up groups differently or asks for a chart.
+    """
+    return replace(
+        previous,
+        filters=merge_follow_up(previous, follow_up).filters,
+        group_by=follow_up.group_by or previous.group_by,
+        chart=previous.chart or follow_up.chart,
+    )
+
+
 def validate_spec(spec: QuerySpec, table: TableSchema) -> None:
     """Check a spec against the table; the JSON schema already does most of this for the LLM.
 

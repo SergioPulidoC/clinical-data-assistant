@@ -496,3 +496,25 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **With another week.** An answer key that counts only the condition a note is about (its main
   diagnosis, or a section that mentions it), and a grader prompt that judges by the patient's
   condition rather than the tests or drugs named; then iterate on dev and run a fresh round 3.
+
+## 7. The web app
+
+### "Same for males" and "give me a graph" lost the previous question
+
+- **Problem.** After "a graph of the share of female patients grouped by COPD", the follow-up
+  "same for males" returned a plain count of male patients with no chart, and then "give me a
+  graph" answered "all 10,000 patients have a count of 10,000".
+- **How we found it.** Manual testing in the app.
+- **Why.** Code merged only the previous *filters* (who the question is about) into a follow-up;
+  what to compute (the share, the grouping, the chart) came from the follow-up alone, and "same
+  for males" says nothing about that. "Give me a graph" has no word pointing back ("it",
+  "those", "same"), so it was planned as a new question about all patients.
+- **Fix.** Two kinds of table follow-ups, told apart by code from the user's words. "Same",
+  "also", "what about"... *repeat* the previous query: its metric, grouping and chart stay, and
+  only the filters change. A bare chart request after a table answer redraws that result as a
+  chart. "How many of those..." still computes something new about the same patients, and a
+  question with its own filters or grouping is a new question.
+- **Evidence.** The reported conversation now gives the male shares by COPD as a chart, then the
+  same chart again. Rerun with the real model, the earlier follow-ups still work ("of those
+  readmitted" 440; "what about non-smokers?" keeps age > 60 and readmitted), and "show it as a
+  chart" draws the previous grouped result.

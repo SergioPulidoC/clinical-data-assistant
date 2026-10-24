@@ -4,7 +4,9 @@ import json
 import re
 from collections.abc import Sequence
 
+from data_doctor.agent.query_planner import asks_for_chart
 from data_doctor.llm.base import JsonSchema, LLMClient, Message
+from data_doctor.tools.query_spec import QuerySpec, merge_follow_up, repeat_follow_up
 
 CONDENSE_PROMPT = """You rewrite the user's latest message as a standalone question, using the \
 conversation for context, so it can be understood without the earlier messages. Keep every \
@@ -31,6 +33,24 @@ REFERS_BACK = re.compile(
 def refers_back(message: str) -> bool:
     """True if the message points back to earlier messages and needs rewriting."""
     return REFERS_BACK.search(message) is not None
+
+
+# Words that ask the previous question again for other patients ("same for males").
+REPEATS = re.compile(r"\b(same|also|too|instead|what about|how about)\b", re.IGNORECASE)
+
+
+def table_follow_up(message: str, previous: QuerySpec, planned: QuerySpec) -> QuerySpec | None:
+    """How a message after a table answer builds on that query, or None if it's a new question.
+
+    "Same for males" and "give me a graph" repeat the previous query (other patients, or as a
+    chart); "how many of those were readmitted?" computes something new about those patients.
+    """
+    chart_only = asks_for_chart(message) and not planned.filters and not planned.group_by
+    if REPEATS.search(message) or chart_only:
+        return repeat_follow_up(previous, planned)
+    if refers_back(message):
+        return merge_follow_up(previous, planned)
+    return None
 
 
 # "of those", "them", "these patients"... in a follow-up about the same patients.

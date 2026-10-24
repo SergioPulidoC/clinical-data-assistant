@@ -12,20 +12,21 @@ from data_doctor.agent.answer_writer import write_other_reply, write_table_answe
 from data_doctor.agent.conversation import (
     refers_back,
     standalone_question,
+    table_follow_up,
     user_words,
     without_references,
 )
 from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.notes_answer import answer_from_notes
 from data_doctor.agent.prediction import PredictionAnswer, answer_prediction
-from data_doctor.agent.query_planner import UnknownValueError, plan_query
+from data_doctor.agent.query_planner import UnknownValueError, asks_for_chart, plan_query
 from data_doctor.agent.router import Route, route_question
 from data_doctor.documents.collection import NoteCollection
 from data_doctor.documents.index import Hit
 from data_doctor.llm.base import Embedder, LLMClient, Message
 from data_doctor.models.predictor import Prediction, Predictor
 from data_doctor.tools.query_engine import QueryResult, describe_filters, run_query
-from data_doctor.tools.query_spec import QuerySpec, QuerySpecError, merge_follow_up
+from data_doctor.tools.query_spec import QuerySpec, QuerySpecError
 from data_doctor.tools.table_schema import TableSchema
 
 SOURCE_LABELS: dict[Route, str] = {
@@ -108,10 +109,13 @@ class Agent:
         that answer's query or patient facts, merged by code. Other follow-ups are rewritten by
         the LLM; if that fails, the user gets a clarifying question, never a guessed answer.
         """
-        if previous is not None and refers_back(message):
-            if previous.route is Route.TABLE and previous.query and previous.query.spec:
-                return self._table(message, previous.query.spec)
-            if previous.route is Route.PREDICTION and previous.predictions:
+        if previous is not None:
+            # "give me a graph" refers back to a table answer without saying "it" or "those".
+            builds_on_table = refers_back(message) or asks_for_chart(message)
+            previous_spec = previous.query.spec if previous.query else None
+            if builds_on_table and previous.route is Route.TABLE and previous_spec is not None:
+                return self._table(message, previous_spec)
+            if refers_back(message) and previous.route is Route.PREDICTION and previous.predictions:
                 return self._prediction(message, history, message, previous)
         question = standalone_question(self.client, history, message)
         if question is None:
@@ -137,8 +141,9 @@ class Agent:
         except QuerySpecError:
             return AgentAnswer(Route.TABLE, QUERY_FAILED, SOURCE_LABELS[Route.TABLE], question)
         shown_question = question
-        if previous_spec is not None:
-            spec = merge_follow_up(previous_spec, spec)
+        follow_up = table_follow_up(question, previous_spec, spec) if previous_spec else None
+        if follow_up is not None:
+            spec = follow_up
             if previous_spec.filters:
                 about = describe_filters(previous_spec.filters)
                 shown_question = f"{question} (about the previous patients: {about})"

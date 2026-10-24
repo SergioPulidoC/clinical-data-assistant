@@ -1,5 +1,6 @@
 import json
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pandas as pd
 import pytest
@@ -10,13 +11,19 @@ from data_doctor.agent.agent import (
     QUERY_FAILED,
     UNRESOLVED_FOLLOW_UP,
     Agent,
+    AgentAnswer,
 )
 from data_doctor.agent.answer_writer import (
     fallback_table_answer,
     unsupported_numbers,
     write_table_answer,
 )
-from data_doctor.agent.conversation import refers_back, standalone_question, user_words
+from data_doctor.agent.conversation import (
+    refers_back,
+    standalone_question,
+    table_follow_up,
+    user_words,
+)
 from data_doctor.agent.evidence import check_evidence
 from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.prediction import (
@@ -383,3 +390,62 @@ def test_the_matched_share_of_the_whole_table_is_a_verifiable_number():
 
     assert unsupported_numbers("440 patients, 4.4% of all 10,000", result) == []
     assert unsupported_numbers("440 patients, 5.1% of all 10,000", result) == [5.1]
+
+
+FEMALES_BY_COPD = QuerySpec(
+    "share",
+    filters=(Filter("sex", "==", "Female"),),
+    group_by=(Grouping("chronic_obstructive_pulmonary_disease"),),
+    chart=True,
+)
+
+
+def test_same_for_another_group_repeats_the_whole_previous_query():
+    follow_up = QuerySpec("count", filters=(Filter("sex", "==", "Male"),))
+
+    spec = table_follow_up("same for males", FEMALES_BY_COPD, follow_up)
+
+    assert spec == replace(FEMALES_BY_COPD, filters=(Filter("sex", "==", "Male"),))
+
+
+def test_a_bare_chart_request_redraws_the_previous_query():
+    previous = replace(FEMALES_BY_COPD, chart=False)
+
+    spec = table_follow_up("give me a graph", previous, QuerySpec("count", chart=True))
+
+    assert spec == FEMALES_BY_COPD
+
+
+@pytest.mark.parametrize(
+    ("message", "planned"),
+    [
+        ("chart of smokers by age", QuerySpec("count", group_by=(Grouping("age"),), chart=True)),
+        ("How many smokers?", QuerySpec("count", filters=(Filter("smoker", "==", "Yes"),))),
+    ],
+)
+def test_a_new_question_after_a_table_answer_does_not_inherit_it(message, planned):
+    assert table_follow_up(message, FEMALES_BY_COPD, planned) is None
+
+
+def test_asking_something_new_about_those_patients_still_replaces_the_computation():
+    planned = QuerySpec("count", filters=(Filter("smoker", "==", "Yes"),))
+
+    spec = table_follow_up("how many of those smoke?", FEMALES_BY_COPD, planned)
+
+    assert spec.metric == "count" and spec.group_by == ()
+    assert spec.filters == (Filter("sex", "==", "Female"), Filter("smoker", "==", "Yes"))
+
+
+def test_a_chart_request_after_a_table_answer_is_a_follow_up_without_routing(patients):
+    planned = {"conditions": [], "filters": [], "group_by": [], "metric": "count", "targets": []}
+    llm = ScriptedLLM(json.dumps(planned), "Here is the chart.")  # no routing call
+    previous_spec = QuerySpec("count", group_by=(Grouping("smoker"),))
+    previous = AgentAnswer(
+        Route.TABLE, "...", "...", "count by smoker",
+        query=QueryResult(pd.DataFrame(), 0, 3, "", chart=False, spec=previous_spec),
+    )  # fmt: skip
+
+    answer = agent(llm, patients).answer("give me a graph", previous=previous)
+
+    assert answer.query.chart is True
+    assert list(answer.query.table["smoker"]) == ["No", "Yes"]
