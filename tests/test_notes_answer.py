@@ -1,0 +1,170 @@
+import json
+import re
+from collections.abc import Sequence
+from datetime import date
+
+import pytest
+
+from data_doctor.agent.grader import grade
+from data_doctor.agent.note_filters import NoteFilter, note_filter
+from data_doctor.agent.notes_answer import GENERAL_KNOWLEDGE_LABEL, answer_from_notes
+from data_doctor.agent.notes_writer import answer_problems, quoted_answer
+from data_doctor.documents.chunks import build_chunks
+from data_doctor.documents.collection import NoteCollection
+from data_doctor.documents.index import Hit, VectorIndex
+from data_doctor.documents.parsing import Note
+from data_doctor.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
+
+VOCABULARY = ["heart", "attack", "aspirin", "allergies", "diabetes", "metformin", "symptoms"]
+
+
+class WordCountEmbedder(Embedder):
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return [
+            [float(re.findall(r"[a-z]+", t.lower()).count(w)) for w in VOCABULARY] for t in texts
+        ]
+
+
+class ScriptedLLM(LLMClient):
+    def __init__(self, *replies: str) -> None:
+        self.replies = list(replies)
+        self.prompts: list[str] = []
+
+    def chat(
+        self,
+        messages: Sequence[Message],
+        tools: Sequence[JsonSchema] | None = None,
+        response_schema: JsonSchema | None = None,
+    ) -> ChatResponse:
+        self.prompts.append(messages[-1]["content"])
+        assert self.replies, "the LLM was called more times than scripted"
+        return ChatResponse(content=self.replies.pop(0))
+
+
+def note(doc_id: str, age: int, sections: dict[str, str], sex: str = "Female") -> Note:
+    return Note(doc_id, "t", "discharge summary", sections, sex, date(1980, 1, 1), None, age)
+
+
+NOTES = [
+    note("doc_mi", 52, {"Diagnosis": "heart attack", "Medications": "aspirin 81 mg"}),
+    note("doc_dm", 45, {"Diagnosis": "diabetes", "Treatment Plan": "metformin 500 mg"}),
+    note("doc_hx", 38, {"Past Medical History": "seasonal allergies"}),
+]
+
+
+@pytest.fixture
+def collection() -> NoteCollection:
+    chunks = build_chunks(NOTES)
+    index = VectorIndex.build(chunks, WordCountEmbedder(), "fake")
+    return NoteCollection({n.doc_id: n for n in NOTES}, chunks, index)
+
+
+def graded(relevant: list[str], specific: bool) -> str:
+    return json.dumps({"relevant": relevant, "about_specific_patients": specific})
+
+
+# --- filters ---------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        ("Treatment plan for diabetic patients over 60", NoteFilter(min_age=61)),
+        ("women aged 30 to 40 with asthma", NoteFilter(30, 40, "Female")),
+        ("pts at least 50 years old", NoteFilter(min_age=50)),
+        ("patients younger than 35", NoteFilter(max_age=34)),
+        ("diabetic for more than 5 years", NoteFilter()),  # a duration, not an age
+        ("What meds was she taking?", NoteFilter()),  # a pronoun, not a filter
+    ],
+)
+def test_patient_conditions_are_read_from_the_question(question, expected):
+    assert note_filter(question) == expected
+
+
+def test_notes_without_a_known_age_never_match_an_age_condition():
+    unknown = note("d", 0, {})
+    unknown = Note(**{**unknown.__dict__, "age": None})
+
+    assert not NoteFilter(min_age=30).matches(unknown)
+    assert NoteFilter(sex="Female").matches(unknown)
+
+
+# --- grader ----------------------------------------------------------------------------------
+
+
+def test_the_grader_keeps_only_the_hits_it_names(collection):
+    hits = collection.index.search("heart attack", WordCountEmbedder(), k=3)
+    llm = ScriptedLLM(graded(["C2"], True))
+
+    grading = grade(llm, "heart attack meds?", hits)
+
+    assert grading.relevant == [hits[1]]
+    assert "[C1]" in llm.prompts[0] and "[C3]" in llm.prompts[0]
+
+
+def test_a_malformed_grading_keeps_nothing(collection):
+    hits = collection.index.search("heart attack", WordCountEmbedder(), k=2)
+
+    assert grade(ScriptedLLM("oops"), "q", hits).relevant == []
+
+
+# --- writer checks ---------------------------------------------------------------------------
+
+
+def hits_for(collection: NoteCollection, doc_id: str) -> list[Hit]:
+    return [Hit(c, 1.0) for c in collection.chunks if c.doc_id == doc_id]
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        ("Aspirin 81 mg [doc_mi].", None),
+        ("Aspirin 81 mg.", "no citation"),
+        ("Aspirin 81 mg [doc_other].", "cites unknown note doc_other"),
+        ("Aspirin 325 mg [doc_mi].", "number 325 isn't in the excerpts"),
+    ],
+)
+def test_answers_need_real_citations_and_numbers(collection, text, problem):
+    problems = answer_problems(text, "What meds?", hits_for(collection, "doc_mi"))
+
+    assert problems == ([] if problem is None else [problem])
+
+
+def test_the_fallback_quotes_the_excerpts_by_note(collection):
+    text = quoted_answer(hits_for(collection, "doc_mi"), collection.notes)
+
+    assert "[doc_mi] female, 52 years old" in text
+    assert "aspirin 81 mg" in text
+
+
+# --- the flow --------------------------------------------------------------------------------
+
+
+def test_relevant_excerpts_give_a_cited_answer(collection):
+    llm = ScriptedLLM(graded(["C1", "C2"], True), "Aspirin 81 mg [doc_mi].")
+
+    answer = answer_from_notes(llm, WordCountEmbedder(), collection, "heart attack aspirin?")
+
+    assert answer.kind == "notes"
+    assert answer.text == "Aspirin 81 mg [doc_mi]."
+
+
+def test_general_questions_with_nothing_relevant_get_labeled_general_knowledge(collection):
+    llm = ScriptedLLM(graded([], False), "Sneezing and itchy eyes.")
+
+    answer = answer_from_notes(llm, WordCountEmbedder(), collection, "allergies symptoms?")
+
+    assert answer.kind == "general"
+    assert answer.text.startswith(GENERAL_KNOWLEDGE_LABEL)
+
+
+def test_an_age_condition_nobody_meets_says_who_does_match(collection):
+    llm = ScriptedLLM(graded(["C1", "C2"], True))  # only the unfiltered search gets graded
+
+    answer = answer_from_notes(
+        llm, WordCountEmbedder(), collection, "metformin for diabetes patients over 60?"
+    )
+
+    assert answer.kind == "no_match"
+    assert "No clinical note matches patients aged 61 or older" in answer.text
+    assert "aged 45" in answer.text
