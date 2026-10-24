@@ -1,7 +1,9 @@
 # Data insights
 
-What the patient table says, and what it means for Data Doctor. All numbers come from
-[`notebooks/01_eda.ipynb`](../notebooks/01_eda.ipynb), which reproduces every figure and table here.
+What the two data sources say, and what it means for Data Doctor. All numbers come from
+[`notebooks/01_eda.ipynb`](../notebooks/01_eda.ipynb) (the patient table) and
+[`notebooks/02_documents_eda.ipynb`](../notebooks/02_documents_eda.ipynb) (the clinical notes),
+which reproduce every figure and table here.
 
 ## TL;DR
 
@@ -123,3 +125,67 @@ rate most likely falls in (95% confidence).
 
 These are associations, not proof of cause: smoking, for example, may go together with other
 things that also lead to readmission.
+
+
+## Clinical notes
+
+The second source is a folder of 1,050 Markdown clinical notes (discharge summaries, lab reports,
+consultations, referrals…). The analysis uses the same loading and parsing code the assistant
+uses, so it describes exactly what gets searched.
+
+### Only 150 notes are unique
+
+![Duplicate notes](images/notes_duplicates.png)
+
+Each file's text was reduced to a fingerprint (a SHA-256 hash). The 1,050 files have only 150
+distinct fingerprints, and every one appears **exactly 7 times**, under file names scattered
+through the folder (note 1's copies are files 1, 80, 285, 497, 599, 822 and 885, byte-for-byte
+identical). Without removing duplicates, a search would return the same note up to 7 times and
+every count would be inflated 7×, so only the 150 distinct notes are indexed.
+
+### The notes share one structure
+
+![Note types and sections](images/notes_structure.png)
+
+Almost every note has the same named sections (Patient Information, Chief Complaint, Diagnosis,
+Medications, Treatment Plan…); a few write them as inline bold labels instead of headers. Notes are
+therefore split **by section**: each piece is a meaningful unit, such as one patient's medications,
+and answers can cite exactly where a fact came from. Metadata (document type, sex, date of birth,
+document date and the resulting age) is read by code from the text, with no LLM involved.
+
+### They describe different patients from the table
+
+![Who the notes are about](images/notes_population.png)
+
+| | Patient table | Clinical notes |
+|---|---|---|
+| Patients | 10,000 | 150 notes |
+| Sex | about 50% women | 149 of 150 women |
+| Age | 18–89 | 31–58 |
+| Names | none (IDs only) | 27 names for 150 notes, mostly placeholders (Jane Doe ×49) |
+
+The notes look generated from templates and can't be linked to the table; the brief's instructions
+confirm the two sources hold different patients. Data Doctor treats them as separate sources and
+never joins them.
+
+### What the notes can answer from the brief
+
+![Coverage of the brief's questions](images/notes_brief_coverage.png)
+
+- **"What medications was the heart attack patient taking?"** Three notes mention a heart attack
+  (also written "myocardial infarction" or "STEMI"), so "the" patient is ambiguous; the answer
+  cites each matching note separately.
+- **"What are the symptoms of seasonal allergies?"** 60 notes mention seasonal allergies, but always
+  as past history (51 in the Past Medical History section, the rest in combined history sections or
+  as "has a history of seasonal allergies"), never as the condition being treated. No note describes
+  its symptoms, so the honest answer comes from general medical knowledge, clearly labeled.
+- **"Summarize the treatment plan for diabetic patients over 60."** 8 notes mention diabetes, and
+  those patients are 36–48 years old. No one matches "over 60", and the correct answer says so
+  instead of summarizing younger patients' plans. The age filter is applied by code.
+
+### Why search by meaning
+
+Notes describe one condition in different words. An embedding model scores "heart attack" at 0.88
+similarity to "myocardial infarction" and 0.84 to "STEMI", against 0.44–0.65 for unrelated
+conditions, although the phrases share no words. Keyword search would miss those notes; embedding
+search finds them.
