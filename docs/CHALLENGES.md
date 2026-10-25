@@ -519,6 +519,19 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   readmitted" 440; "what about non-smokers?" keeps age > 60 and readmitted), and "show it as a
   chart" draws the previous grouped result.
 
+### A chart request with a single-number answer showed nothing
+
+- **Problem.** "Give me a chart of the smoker women" answered "1,461 female smokers" with no
+  chart and no explanation. The chart flag was right (the user asked for one), but the app only
+  drew grouped results and silently skipped the rest.
+- **How we found it.** Using the app; the query eval only checks the chart flag, not what is
+  shown.
+- **Fix.** A filtered count or share is drawn against the rest of the table (1,461 matching
+  patients next to the 8,539 others), from numbers code already has. A single average, minimum
+  or maximum still has nothing to compare, so the app now says so and suggests splitting it by
+  a column.
+- **Evidence.** Unit tests for the count, the share, a single mean and an unfiltered count.
+
 ### The assistant wrote a poem when asked
 
 - **Problem.** "Write me a poem about the sea" was routed correctly (to `other`, so no patient

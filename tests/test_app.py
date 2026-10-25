@@ -5,7 +5,7 @@ from data_doctor.app.charts import probability_figure, query_figure
 from data_doctor.app.details import prediction_inputs, rejected_inputs
 from data_doctor.models.predictor import Prediction
 from data_doctor.tools.query_engine import QueryResult
-from data_doctor.tools.query_spec import Grouping, QuerySpec
+from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec
 
 
 def grouped(table: pd.DataFrame, *groups: str) -> QueryResult:
@@ -75,3 +75,30 @@ def test_inputs_say_how_each_value_was_handled():
     assert rows["age"].startswith("not given")
     assert rows["smoker"].startswith("ignored")
     assert rejected_inputs(extraction) == ["income: not in the message"]
+
+
+def ungrouped(metric: str, matched: int, filters: tuple = ()) -> QueryResult:
+    spec = QuerySpec(metric=metric, filters=filters, targets=("bmi",) * (metric == "mean"))
+    table = pd.DataFrame({metric: [matched]})
+    return QueryResult(table, matched=matched, total=10000, description="", chart=True, spec=spec)
+
+
+FEMALE_SMOKERS = (Filter("sex", "==", "Female"), Filter("smoker", "==", "Yes"))
+
+
+def test_a_filtered_count_is_drawn_against_everyone_else():
+    figure = query_figure(ungrouped("count", 1461, FEMALE_SMOKERS))
+
+    assert list(figure.data[0].x) == ["Matching patients", "All other patients"]
+    assert list(figure.data[0].y) == [1461, 8539]
+
+
+def test_a_filtered_share_is_drawn_as_fractions_of_the_table():
+    figure = query_figure(ungrouped("share", 1461, FEMALE_SMOKERS))
+
+    assert list(figure.data[0].y) == [0.1461, 0.8539]
+
+
+def test_a_single_mean_or_the_whole_table_has_nothing_to_compare():
+    assert query_figure(ungrouped("mean", 2961, (Filter("smoker", "==", "Yes"),))) is None
+    assert query_figure(ungrouped("count", 10000)) is None  # no filters: nobody to compare with

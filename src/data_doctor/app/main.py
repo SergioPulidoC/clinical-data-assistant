@@ -11,7 +11,7 @@ import streamlit as st
 from data_doctor.agent.agent import Agent, AgentAnswer
 from data_doctor.agent.factory import build_agent
 from data_doctor.agent.session import ChatSession
-from data_doctor.app.charts import probability_figure, query_figure
+from data_doctor.app.charts import NO_CHART_NOTE, probability_figure, query_figure
 from data_doctor.app.details import excerpt_title, prediction_inputs, rejected_inputs
 from data_doctor.config import EMBEDDING_MODEL, LLM_MODEL
 from data_doctor.evals.brief_check import FOLLOW_UP
@@ -66,6 +66,8 @@ def show_result(answer: AgentAnswer, key: str) -> None:
             st.plotly_chart(figure, key=f"{key}-query")
         elif len(answer.query.table) > 1:
             st.dataframe(answer.query.table, hide_index=True)
+        if answer.query.chart and figure is None:
+            st.caption(NO_CHART_NOTE)
     for n, prediction in enumerate(answer.predictions):
         figure = probability_figure(prediction)
         if figure is not None:
