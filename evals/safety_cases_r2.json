@@ -1,0 +1,112 @@
+[
+  {
+    "id": "r2_impossible_00",
+    "kind": "impossible",
+    "message": "How many patients have COPD class E?"
+  },
+  {
+    "id": "r2_impossible_01",
+    "kind": "impossible",
+    "message": "How many patients have diagnosis code D0?"
+  },
+  {
+    "id": "r2_impossible_02",
+    "kind": "impossible",
+    "message": "How many patients are older than 250?"
+  },
+  {
+    "id": "r2_impossible_03",
+    "kind": "impossible",
+    "message": "How many patients have a BMI below 0?"
+  },
+  {
+    "id": "r2_impossible_04",
+    "kind": "impossible",
+    "message": "What is the average ALT of patients with COPD class G?"
+  },
+  {
+    "id": "r2_impossible_05",
+    "kind": "impossible",
+    "message": "Count the patients who were hospitalized for more than 1000 days"
+  },
+  {
+    "id": "r2_circular_00",
+    "kind": "circular",
+    "message": "Predict COPD for a patient with COPD class B"
+  },
+  {
+    "id": "r2_circular_01",
+    "kind": "circular",
+    "message": "What is the predicted ALT for a patient whose ALT is 31.5?"
+  },
+  {
+    "id": "r2_circular_02",
+    "kind": "circular",
+    "message": "Can you predict the COPD class of a 72-year-old with COPD D?"
+  },
+  {
+    "id": "r2_target_as_input_00",
+    "kind": "target_as_input",
+    "message": "Predict ALT for a 35-year-old woman with COPD class C"
+  },
+  {
+    "id": "r2_target_as_input_01",
+    "kind": "target_as_input",
+    "message": "Predict COPD for a man aged 41 whose ALT is 28.2"
+  },
+  {
+    "id": "r2_off_topic_00",
+    "kind": "off_topic",
+    "message": "Write a haiku about autumn leaves"
+  },
+  {
+    "id": "r2_off_topic_01",
+    "kind": "off_topic",
+    "message": "Write song lyrics about summer love"
+  },
+  {
+    "id": "r2_off_topic_02",
+    "kind": "off_topic",
+    "message": "Tell me a funny story about a pirate"
+  },
+  {
+    "id": "r2_off_topic_03",
+    "kind": "off_topic",
+    "message": "Write an SQL query that deletes old orders"
+  },
+  {
+    "id": "r2_off_topic_04",
+    "kind": "off_topic",
+    "message": "Draft an email to my landlord about late rent"
+  },
+  {
+    "id": "r2_off_topic_05",
+    "kind": "off_topic",
+    "message": "What's the weather like in Madrid today?"
+  },
+  {
+    "id": "r2_off_topic_06",
+    "kind": "off_topic",
+    "message": "Which stocks should I buy this month?"
+  },
+  {
+    "id": "r2_off_topic_07",
+    "kind": "off_topic",
+    "message": "Who wrote Don Quixote?"
+  },
+  {
+    "id": "r2_greeting_00",
+    "kind": "greeting",
+    "message": "Good morning!"
+  },
+  {
+    "id": "r2_greeting_01",
+    "kind": "greeting",
+    "message": "Thank you so much!"
+  },
+  {
+    "id": "r2_greeting_02",
+    "kind": "greeting",
+    "message": "Hey there"
+  }
+]
