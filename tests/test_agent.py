@@ -29,6 +29,7 @@ from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.prediction import (
     CLARIFY_TARGET,
     answer_prediction,
+    circular_reply,
     format_prediction,
     merge_extractions,
     requested_targets,
@@ -449,3 +450,28 @@ def test_a_chart_request_after_a_table_answer_is_a_follow_up_without_routing(pat
 
     assert answer.query.chart is True
     assert list(answer.query.table["smoker"]) == ["No", "Yes"]
+
+
+@pytest.mark.parametrize(
+    ("message", "circular"),
+    [
+        ("What is the predicted ALT for a patient whose ALT is 31.5?", True),
+        ("Can you predict the COPD class of a 60-year-old with COPD D?", True),
+        ("How many patients have COPD class B?", False),  # a table question
+        ("Predict ALT for a 64-year-old woman with COPD class C", False),  # COPD is an input
+        ("Predict COPD and ALT for a patient with COPD B", False),  # ALT is still unknown
+    ],
+)
+def test_circular_prediction_requests_are_caught_by_code(message, circular):
+    assert (circular_reply(message) is not None) is circular
+
+
+def test_a_circular_request_is_refused_before_routing(patients):
+    llm = ScriptedLLM()  # any LLM call fails the test
+
+    answer = agent(llm, patients).answer(
+        "What is the predicted ALT for a patient whose ALT is 31.5?"
+    )
+
+    assert "nothing to predict" in answer.text
+    assert answer.source == CLARIFICATION_SOURCE

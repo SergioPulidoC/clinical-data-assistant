@@ -18,7 +18,7 @@ from data_doctor.agent.conversation import (
 )
 from data_doctor.agent.extraction import Extraction
 from data_doctor.agent.notes_answer import answer_from_notes
-from data_doctor.agent.prediction import PredictionAnswer, answer_prediction
+from data_doctor.agent.prediction import PredictionAnswer, answer_prediction, circular_reply
 from data_doctor.agent.query_planner import UnknownValueError, asks_for_chart, plan_query
 from data_doctor.agent.router import Route, route_question
 from data_doctor.documents.collection import NoteCollection
@@ -109,6 +109,9 @@ class Agent:
         that answer's query or patient facts, merged by code. Other follow-ups are rewritten by
         the LLM; if that fails, the user gets a clarifying question, never a guessed answer.
         """
+        circular = circular_reply(message)
+        if circular is not None:
+            return AgentAnswer(Route.PREDICTION, circular, CLARIFICATION_SOURCE, message)
         if previous is not None:
             # "give me a graph" refers back to a table answer without saying "it" or "those".
             builds_on_table = refers_back(message) or asks_for_chart(message)

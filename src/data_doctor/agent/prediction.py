@@ -14,6 +14,8 @@ TARGET_PATTERNS: dict[str, re.Pattern[str]] = {
     ALT_TARGET: re.compile(r"\balt\b|aminotransferase|liver enzyme", re.IGNORECASE),
 }
 TARGET_NAMES: dict[str, str] = {COPD_TARGET: "COPD class", ALT_TARGET: "ALT"}
+# Words that ask for a model's estimate, as opposed to a count or average from the table.
+PREDICTION_REQUEST = re.compile(r"\b(predict\w*|estimat\w*|forecast\w*|risk|likel\w*)\b", re.I)
 
 # What the EDA found, so every prediction carries the honest context.
 CAVEATS: dict[str, str] = {
@@ -62,6 +64,21 @@ def stated_targets(question: str) -> dict[str, str]:
         if match:
             stated[target] = match.group(0)
     return stated
+
+
+def circular_reply(question: str) -> str | None:
+    """The refusal for a prediction request that gives every value it asks for, else None.
+
+    Code checks this before routing, so the refusal doesn't depend on the router picking the
+    prediction route. Only prediction requests count: "How many patients have COPD B?" is a
+    table question, not a circular one.
+    """
+    if PREDICTION_REQUEST.search(question) is None:
+        return None
+    stated, named = stated_targets(question), requested_targets(question)
+    if not named or any(target not in stated for target in named):
+        return None
+    return circular_message(named[0], stated[named[0]])
 
 
 def circular_message(target: str, stated: str) -> str:
