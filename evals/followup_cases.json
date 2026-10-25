@@ -1,0 +1,1135 @@
+[
+  {
+    "id": "repeat_00",
+    "kind": "repeat",
+    "first_question": "How many pt age≥31, COPD class C, diet Q: Good, broken down by ALT <25.7, 25.7-26.2, ≥26.2?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 31
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            25.7,
+            26.2
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "what about patients with a poor diet?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 31
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Poor"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            25.7,
+            26.2
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "repeat_01",
+    "kind": "repeat",
+    "first_question": "Pct of pt with BMI≥30.5 & age≥38 by eduw level",
+    "first_expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": ">=",
+          "value": 30.5
+        },
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 38
+        }
+      ],
+      "group_by": [
+        {
+          "column": "education_level",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "what about urban patients?",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": ">=",
+          "value": 30.5
+        },
+        {
+          "column": "age",
+          "op": ">=",
+          "value": 38
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [
+        {
+          "column": "education_level",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "repeat_02",
+    "kind": "repeat",
+    "first_question": "Mean BMI of pts with excer freq L or H AND diet qual Good?",
+    "first_expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    },
+    "message": "what about rural patients?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        },
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    }
+  },
+  {
+    "id": "repeat_03",
+    "kind": "repeat",
+    "first_question": "What is the mean ALT for female patients with a BMI greater than 29.5?",
+    "first_expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "bmi",
+          "op": ">",
+          "value": 29.5
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "message": "same for readmitted patients",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "bmi",
+          "op": ">",
+          "value": 29.5
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    }
+  },
+  {
+    "id": "repeat_04",
+    "kind": "repeat",
+    "first_question": "What percentage of male patients with COPD class D fall into each ALT range: <32.3, 32.3-34.6, and >34.6?",
+    "first_expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "D"
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            32.3,
+            34.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "same for patients who weren't readmitted",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        },
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "D"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            32.3,
+            34.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "repeat_05",
+    "kind": "repeat",
+    "first_question": "What is the total count of patients classified as COPD class C?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "message": "what about men?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        },
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_filter_00",
+    "kind": "those_filter",
+    "first_question": "How many smokers are in the dataset?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "message": "and of those, readmitted patients?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_filter_01",
+    "kind": "those_filter",
+    "first_question": "What percentage of non-smoking patients younger than 71 years old fall into each ALT range: below 24.5, 24.5 to 27.6, and 27.6 or higher?",
+    "first_expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 71
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            24.5,
+            27.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "how many of those are men?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 71
+        },
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_filter_02",
+    "kind": "those_filter",
+    "first_question": "How many patients who have more than 6 medications and an albumin/globulin ratio of at least 0.51 are there, grouped by days in hospital ranges split at 7 and 8 (i.e., <7 days, 7 days, and 8 days or more)?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">",
+          "value": 6
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": ">=",
+          "value": 0.51
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            7,
+            8
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "and of those, patients who weren't readmitted?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "medication_count",
+          "op": ">",
+          "value": 6
+        },
+        {
+          "column": "albumin_globulin_ratio",
+          "op": ">=",
+          "value": 0.51
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_filter_03",
+    "kind": "those_filter",
+    "first_question": "How many patients who live in a city are there?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "message": "and of those, men?",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        },
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Male"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "chart_00",
+    "kind": "chart",
+    "first_question": "Among patients who smoke, how many were not readmitted, broken down by length of stay in days: less than 3 days, 3 to 9 days, and 10 days or more?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            3,
+            10
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "give me a graph",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            3,
+            10
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": true
+    }
+  },
+  {
+    "id": "chart_01",
+    "kind": "chart",
+    "first_question": "What is the average ALT level for female patients whose ALT is less than 28.4, grouped by the most recent glucose measurements in ranges below 83 and from 83 up to (not including) 153 and from 153 upwards?",
+    "first_expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 28.4
+        }
+      ],
+      "group_by": [
+        {
+          "column": "last_lab_glucose",
+          "bins": [
+            83,
+            153
+          ]
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    },
+    "message": "can you plot that?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 28.4
+        }
+      ],
+      "group_by": [
+        {
+          "column": "last_lab_glucose",
+          "bins": [
+            83,
+            153
+          ]
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": true
+    }
+  },
+  {
+    "id": "chart_02",
+    "kind": "chart",
+    "first_question": "What percentage of non-smoking patients younger than 71 years old fall into each ALT range: below 24.5, 24.5 to 27.6, and 27.6 or higher?",
+    "first_expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 71
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            24.5,
+            27.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "show it as a chart",
+    "expected": {
+      "metric": "share",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "No"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 71
+        }
+      ],
+      "group_by": [
+        {
+          "column": "alanine_aminotransferase",
+          "bins": [
+            24.5,
+            27.6
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": true
+    }
+  },
+  {
+    "id": "chart_03",
+    "kind": "chart",
+    "first_question": "How many patients had an ALT value below 21.8 and stayed in the hospital for more than 10 days, grouped by diagnosis code?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 21.8
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 10
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "show it as a chart",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 21.8
+        },
+        {
+          "column": "days_hospitalized",
+          "op": ">",
+          "value": 10
+        }
+      ],
+      "group_by": [
+        {
+          "column": "diagnosis_code",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": true
+    }
+  },
+  {
+    "id": "those_group_00",
+    "kind": "those_group",
+    "first_question": "How many patients who live in a city are there?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "message": "show them by education level",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "urban",
+          "op": "==",
+          "value": 1
+        }
+      ],
+      "group_by": [
+        {
+          "column": "education_level",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_group_01",
+    "kind": "those_group",
+    "first_question": "Among patients who smoke, how many were not readmitted, broken down by length of stay in days: less than 3 days, 3 to 9 days, and 10 days or more?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "days_hospitalized",
+          "bins": [
+            3,
+            10
+          ]
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "break those down by sex",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "smoker",
+          "op": "==",
+          "value": "Yes"
+        },
+        {
+          "column": "readmitted",
+          "op": "==",
+          "value": 0
+        }
+      ],
+      "group_by": [
+        {
+          "column": "sex",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "those_group_02",
+    "kind": "those_group",
+    "first_question": "How many patients with a BMI of 32 or less, aged over 72, and diagnosed with either code D5 or D3 are there, broken down by smoking status?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 32.0
+        },
+        {
+          "column": "age",
+          "op": ">",
+          "value": 72
+        },
+        {
+          "column": "diagnosis_code",
+          "op": "in",
+          "value": [
+            "D5",
+            "D3"
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "column": "smoker",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    },
+    "message": "break those down by sex",
+    "expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "bmi",
+          "op": "<=",
+          "value": 32.0
+        },
+        {
+          "column": "age",
+          "op": ">",
+          "value": 72
+        },
+        {
+          "column": "diagnosis_code",
+          "op": "in",
+          "value": [
+            "D5",
+            "D3"
+          ]
+        }
+      ],
+      "group_by": [
+        {
+          "column": "sex",
+          "bins": []
+        }
+      ],
+      "targets": [],
+      "chart": false
+    }
+  },
+  {
+    "id": "new_question_00",
+    "kind": "new_question",
+    "first_question": "Avg meds per pt w/ D1 and <66 yo? (mean meds count?)",
+    "first_expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D1"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 66
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "medication_count"
+      ],
+      "chart": false
+    },
+    "message": "What is the average ALT level for female patients whose ALT is less than 28.4, grouped by the most recent glucose measurements in ranges below 83 and from 83 up to (not including) 153 and from 153 upwards?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "sex",
+          "op": "==",
+          "value": "Female"
+        },
+        {
+          "column": "alanine_aminotransferase",
+          "op": "<",
+          "value": 28.4
+        }
+      ],
+      "group_by": [
+        {
+          "column": "last_lab_glucose",
+          "bins": [
+            83,
+            153
+          ]
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    }
+  },
+  {
+    "id": "new_question_01",
+    "kind": "new_question",
+    "first_question": "What is the total count of patients classified as COPD class C?",
+    "first_expected": {
+      "metric": "count",
+      "filters": [
+        {
+          "column": "chronic_obstructive_pulmonary_disease",
+          "op": "==",
+          "value": "C"
+        }
+      ],
+      "group_by": [],
+      "targets": [],
+      "chart": false
+    },
+    "message": "Mean BMI of pts with excer freq L or H AND diet qual Good?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    }
+  },
+  {
+    "id": "new_question_02",
+    "kind": "new_question",
+    "first_question": "Mean BMI of pts with excer freq L or H AND diet qual Good?",
+    "first_expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "exercise_frequency",
+          "op": "in",
+          "value": [
+            "Low",
+            "High"
+          ]
+        },
+        {
+          "column": "diet_quality",
+          "op": "==",
+          "value": "Good"
+        }
+      ],
+      "group_by": [],
+      "targets": [
+        "bmi"
+      ],
+      "chart": false
+    },
+    "message": "What is the average ALT level for patients diagnosed with code D4 who are younger than 25 years old, broken down by sex?",
+    "expected": {
+      "metric": "mean",
+      "filters": [
+        {
+          "column": "diagnosis_code",
+          "op": "==",
+          "value": "D4"
+        },
+        {
+          "column": "age",
+          "op": "<",
+          "value": 25
+        }
+      ],
+      "group_by": [
+        {
+          "column": "sex",
+          "bins": []
+        }
+      ],
+      "targets": [
+        "alanine_aminotransferase"
+      ],
+      "chart": false
+    }
+  },
+  {
+    "id": "prediction_00",
+    "kind": "prediction",
+    "first_question": "Can you predict whether this patient, a woman who has a poor diet, might have COPD?",
+    "first_expected": {
+      "sex": "Female",
+      "diet_quality": "Poor"
+    },
+    "message": "what if she were 65 years old?",
+    "expected": {
+      "sex": "Female",
+      "diet_quality": "Poor",
+      "age": 65
+    }
+  },
+  {
+    "id": "prediction_01",
+    "kind": "prediction",
+    "first_question": "What is the predicted risk of COPD for a 50-year-old woman who is on two medications, whose most recent glucose level is 142.0, and who has an average body weight?",
+    "first_expected": {
+      "sex": "Female",
+      "age": 50,
+      "medication_count": 2,
+      "last_lab_glucose": 142.0
+    },
+    "message": "what if her BMI were 20.7?",
+    "expected": {
+      "sex": "Female",
+      "age": 50,
+      "medication_count": 2,
+      "last_lab_glucose": 142.0,
+      "bmi": 20.7
+    }
+  },
+  {
+    "id": "prediction_02",
+    "kind": "prediction",
+    "first_question": "Can you predict whether this patient has COPD, given that they finished secondary school, currently smoke, live in a large city, eat well, maintain a medium level of physical activity, and have been in the hospital for 2 days?",
+    "first_expected": {
+      "education_level": "Secondary",
+      "smoker": "Yes",
+      "urban": 1,
+      "diet_quality": "Good",
+      "exercise_frequency": "Moderate",
+      "days_hospitalized": 2
+    },
+    "message": "what if the patient's BMI were 35.6?",
+    "expected": {
+      "education_level": "Secondary",
+      "smoker": "Yes",
+      "urban": 1,
+      "diet_quality": "Good",
+      "exercise_frequency": "Moderate",
+      "days_hospitalized": 2,
+      "bmi": 35.6
+    }
+  },
+  {
+    "id": "prediction_03",
+    "kind": "prediction",
+    "first_question": "What is the predicted ALT level for a woman who engages in moderate physical activity, was not readmitted, and has an albumin/globulin ratio of 0.11?",
+    "first_expected": {
+      "exercise_frequency": "Moderate",
+      "sex": "Female",
+      "readmitted": 0,
+      "albumin_globulin_ratio": 0.11
+    },
+    "message": "what if her BMI were 21.1?",
+    "expected": {
+      "exercise_frequency": "Moderate",
+      "sex": "Female",
+      "readmitted": 0,
+      "albumin_globulin_ratio": 0.11,
+      "bmi": 21.1
+    }
+  }
+]
