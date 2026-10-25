@@ -1,4 +1,4 @@
-"""Interfaces every LLM provider implements (Ollama locally; Bedrock could implement them later)."""
+"""Interfaces every LLM provider implements (Ollama here; a hosted one such as Bedrock alike)."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field

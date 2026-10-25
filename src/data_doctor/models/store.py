@@ -1,6 +1,6 @@
 """Save and load model bundles.
 
-Local files for now; an S3 or SageMaker Model Registry store can implement the same protocol.
+Local files here; an S3 or SageMaker Model Registry store can implement the same protocol.
 """
 
 import pickle

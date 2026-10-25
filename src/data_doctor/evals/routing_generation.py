@@ -126,7 +126,7 @@ BRIEF_QUESTIONS: dict[str, tuple[str, Route]] = {
     ),
 }
 
-# Quoted examples in the router prompt are held out; the prompt currently has none.
+# Quoted examples in the router prompt are held out (it has none, so this guards future edits).
 HELD_OUT_PHRASES: tuple[str, ...] = tuple(QUOTED_PHRASE.findall(system_prompt()))
 
 

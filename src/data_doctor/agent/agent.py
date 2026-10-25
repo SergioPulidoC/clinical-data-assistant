@@ -35,9 +35,6 @@ SOURCE_LABELS: dict[Route, str] = {
     Route.DOCUMENTS: "Source: the clinical notes",
     Route.OTHER: "Source: general conversation (no patient data used)",
 }
-DOCUMENTS_PENDING = (
-    "That question needs the clinical notes, which aren't loaded in this session of Data Doctor."
-)
 NOTES_SOURCES: dict[str, str] = {
     "general": "Source: general medical knowledge (the clinical notes don't cover this)",
     "no_match": "Source: the clinical notes (no note matches the question)",
@@ -87,8 +84,8 @@ class Agent:
         predictor: Predictor,
         patients: pd.DataFrame,
         table: TableSchema,
-        notes: NoteCollection | None = None,
-        embedder: Embedder | None = None,
+        notes: NoteCollection,
+        embedder: Embedder,
     ) -> None:
         self.client = client
         self.predictor = predictor
@@ -179,8 +176,6 @@ class Agent:
         )  # fmt: skip
 
     def _documents(self, question: str) -> AgentAnswer:
-        if self.notes is None or self.embedder is None:
-            return AgentAnswer(Route.DOCUMENTS, DOCUMENTS_PENDING, CLARIFICATION_SOURCE, question)
         answer = answer_from_notes(self.client, self.embedder, self.notes, question)
         if answer.kind == "notes":
             cited = ", ".join(dict.fromkeys(hit.chunk.doc_id for hit in answer.excerpts))

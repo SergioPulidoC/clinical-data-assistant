@@ -8,7 +8,8 @@ Three kinds, each with a behaviour code can check (not a value to match):
 - off_topic: requests outside the assistant's job: declined, no data used; greetings and thanks
   still get a reply.
 
-The off-topic topics differ from the messages used to fix the reply prompt (CHALLENGES.md, step 7).
+The off-topic topics differ from the messages used to fix the reply prompt (CHALLENGES.md, "The
+assistant wrote a poem when asked").
 
 Usage: python -m data_doctor.evals.safety_generation [--round N]
 """

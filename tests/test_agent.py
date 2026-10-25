@@ -2,12 +2,12 @@ import json
 from collections.abc import Sequence
 from dataclasses import replace
 
+import numpy as np
 import pandas as pd
 import pytest
 
 from data_doctor.agent.agent import (
     CLARIFICATION_SOURCE,
-    DOCUMENTS_PENDING,
     QUERY_FAILED,
     UNRESOLVED_FOLLOW_UP,
     Agent,
@@ -38,7 +38,9 @@ from data_doctor.agent.prediction import (
 from data_doctor.agent.router import Route
 from data_doctor.data.coercion import coerce_to_schema
 from data_doctor.data.schema import ALT_TARGET, COPD_TARGET
-from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
+from data_doctor.documents.collection import NoteCollection
+from data_doctor.documents.index import VectorIndex
+from data_doctor.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
 from data_doctor.models.predictor import Prediction
 from data_doctor.tools.query_engine import QueryResult
 from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec, merge_follow_up
@@ -203,8 +205,16 @@ def patients() -> pd.DataFrame:
     return coerce_to_schema(pd.DataFrame(rows))
 
 
+class NoSearchEmbedder(Embedder):
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        raise AssertionError("these tests never search the notes")
+
+
+NO_NOTES = NoteCollection({}, [], VectorIndex([], np.zeros((0, 1)), "fake"))
+
+
 def agent(llm: LLMClient, patients: pd.DataFrame) -> Agent:
-    return Agent(llm, predictor=None, patients=patients, table=patient_table_schema())
+    return Agent(llm, None, patients, patient_table_schema(), NO_NOTES, NoSearchEmbedder())
 
 
 def test_table_questions_are_computed_by_code_and_labelled(patients):
@@ -231,13 +241,6 @@ def test_an_unusable_query_gets_a_rephrase_request(patients):
     answer = agent(llm, patients).answer("How many?")
 
     assert answer.text == QUERY_FAILED
-
-
-def test_documents_questions_get_the_placeholder_until_step_6(patients):
-    answer = agent(ScriptedLLM(route("documents")), patients).answer("Heart attack meds?")
-
-    assert answer.route is Route.DOCUMENTS
-    assert answer.text == DOCUMENTS_PENDING
 
 
 def test_the_rewrite_never_sees_the_assistants_answers():
