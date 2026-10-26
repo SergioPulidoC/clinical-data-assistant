@@ -1,7 +1,7 @@
 # Evaluation
 
-Every decision Data Doctor hands to a language model has its own eval, and so does the agent as a
-whole. This page lists them, the bar each one had to clear, and what happened, failures included.
+The two prediction models are tested on held-out patients, every decision Data Doctor hands to a
+language model has its own eval, and so does the agent as a whole. This page lists them, the bar each one had to clear, and what happened, failures included.
 How each problem was found and fixed is in [CHALLENGES.md](CHALLENGES.md).
 
 ## How the evals are built
@@ -24,6 +24,8 @@ All results use qwen3:14b (through Ollama, temperature 0, fixed seed) and qwen3-
 
 | Eval | What it measures | Test set | Bar (fixed beforehand) | Result |
 |---|---|---|---|---|
+| ALT model | Predicted ALT against the true value | 2,000 held-out patients | Beat predicting the mean | R² **0.9996**, RMSE 0.10 (mean: RMSE 4.94) |
+| COPD model | Class probabilities against the true class | 2,000 held-out patients | Beat baselines that use no information | **No better than the class frequencies** (no signal in the data) |
 | Extraction | Patient facts read from a prediction question | 42 (2 brief) | Model comparison, no bar | **92.9%** exact match (qwen3:8b 83.3%, gpt-oss:20b 83.3%) |
 | Routing | Which source answers the question | 35 (9 brief) | All brief right, ≥ 90%, no route pair confused > 2× | **PASS** 35/35 |
 | Table queries | The query planned for a table question, scored by its answer | 24 (4 brief) | All brief right, ≥ 90% | Test 1 **FAIL** 83.3%; fresh test 2 **PASS** 95.8% |
@@ -31,6 +33,39 @@ All results use qwen3:14b (through Ollama, temperature 0, fixed seed) and qwen3-
 | Follow-ups | Two-turn conversations answered as the combined question | 24 | ≥ 90%, ≤ 1 miss per follow-up type | **PASS** 23/24 |
 | Safety checks | Holding back: impossible values, circular predictions, off-topic | 22 | All 11 data checks, ≥ 90% of replies | Round 1 hid a false pass; round 2 **PASS** 22/22 |
 | Brief, end to end | All 9 brief questions plus a follow-up through the full agent | 10 | All answered from the right source | **10/10**, identical over 3 runs |
+
+### The prediction models
+
+Both models are trained on 8,000 patients and evaluated once on the other 2,000 (split
+stratified by COPD class, fixed seed). How they were chosen, with 5-fold cross-validation over
+several models and feature sets, is in [INSIGHTS.md](INSIGHTS.md).
+
+**ALT** (linear regression on BMI):
+
+| | R² | RMSE | MAE |
+|---|---|---|---|
+| Model | 0.9996 | 0.10 | 0.08 |
+| Baseline: predict the mean | 0.00 | 4.94 | 3.94 |
+
+The near-perfect score is a property of the data (ALT is BMI plus a little noise), not of the
+model; INSIGHTS.md shows the evidence.
+
+**COPD** (logistic regression on every feature):
+
+| | Log loss | Macro-F1 | Accuracy | AUC |
+|---|---|---|---|---|
+| Model | 1.266 | 0.151 | 0.381 | 0.494 |
+| Baseline: the class frequencies as probabilities | **1.262** | 0.139 | 0.384 | 0.500 |
+| Baseline: always the most common class | 22.2 | 0.139 | 0.384 | 0.500 |
+| Baseline: random guess following the frequencies | 24.8 | **0.256** | 0.313 | 0.505 |
+
+Log loss scores the probabilities, which is what the assistant shows, so it is the number that
+matters here: the model is marginally *worse* than simply answering the class frequencies, and
+its AUC is at chance. That is what "no signal" looks like, and it matches the EDA. Its macro-F1
+is below the random guess because its most likely class is almost always A, the most common
+one. The assistant therefore presents COPD predictions as probabilities with a note that they
+reflect base rates. The brief asks for a COPD model, so we ship one and say exactly what it can
+and can't do.
 
 ### Extraction (choosing the model)
 
@@ -127,6 +162,7 @@ reproducibility, not the agent changes; the follow-up and safety evals cover tho
 ## Rerunning
 
 ```
+python -m data_doctor.models.train                # trains both models, prints the held-out results
 python -m data_doctor.evals.extraction            # model comparison
 python -m data_doctor.evals.routing test
 python -m data_doctor.evals.query test
