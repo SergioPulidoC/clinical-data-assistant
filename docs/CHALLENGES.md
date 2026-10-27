@@ -54,7 +54,7 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Problem.** The brief asks for risk factors and interventions, but COPD has no signal and ALT
   just mirrors BMI.
 - **Fix.** We looked for an outcome in the table that does carry signal. Readmission is the only
-  one (smoking, age and income all matter). The insights say plainly that this analysis was our
+  one (smokers and older patients come back more often). The insights say plainly that this analysis was our
   choice, not a request in the brief.
 
 ### SHAP charts changed on every run

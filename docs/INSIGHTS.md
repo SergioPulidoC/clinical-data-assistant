@@ -11,7 +11,7 @@ which reproduce every figure and table here.
 |---|---|---|
 | **ALT is BMI plus noise** | r = 0.9998; BMI-only linear regression R² = 0.9996; without BMI R² < 0 | Final ALT model is a linear regression on BMI. The assistant flags BMI as the key input. |
 | **COPD can't be predicted from this table** | No feature's mutual information clears the noise floor; AUC ≈ 0.50 for every class; no model beats random guessing | The COPD model is evaluated honestly against baselines and returns probabilities. The assistant says the prediction reflects base rates. |
-| **Readmission has real risk factors** | Smokers 33% vs 23%; ages 65–89 30% vs 23% for 18–34; high income 30% vs 25% | Material for the risk-factor and intervention insights. |
+| **Readmission is higher for smokers and older patients** | Smokers 33% vs 23%; ages 65–89 30% vs 23% for 18–34 | The risk factors and interventions the brief asks for. |
 | **Features are almost independent of each other** | All correlations ≤ 0.03 for pairs not involving readmission | No multicollinearity, and no hidden structure. A sign of synthetic data. |
 | **`"None"` is a real category** | 2,012 exercise and 1,040 education values | The loader keeps it. pandas' default parsing would silently turn them into missing values. |
 
@@ -98,14 +98,16 @@ assistant says so in its answers. Stating that this data can't predict COPD, and
 (spirometry, smoking pack-years, symptoms), is more useful to a clinician than a confident-looking
 model that is guessing.
 
-## Readmission: the actionable insights
+## Readmission: risk factors and interventions
 
 **Why we looked at readmission.** The brief asks us to point out risk factors and possible
 interventions. For the two outcomes we were asked to predict, there is nothing useful to report:
 COPD isn't linked to anything in the data, and ALT simply mirrors BMI. So we asked a different
-question: is *any* outcome in this table linked to patient characteristics? Readmission (a patient
-coming back to hospital after being discharged) is the only one, and it's something hospitals
-actively work to reduce. Looking at it was our choice, not a request in the brief.
+question: is *any* outcome in this table linked to patient characteristics? The correlation
+matrix answered it: apart from ALT and BMI, the only correlations above the noise all involve
+readmission (smoking 0.10, age 0.06; every other pair is 0.03 or less). Readmission (a patient
+coming back to hospital after being discharged) is also something hospitals actively work to
+reduce. Looking at it was our choice, not a request in the brief.
 
 ![Readmission rate by risk factor](images/readmission_risk_factors.png)
 
@@ -116,12 +118,6 @@ rate most likely falls in (95% confidence).
   Helping smokers quit as part of discharge planning is an intervention worth testing.
 - **Older patients come back more often:** 30% for ages 65–89 vs 23% for ages 18–34. Follow-up
   calls or visits after discharge could focus on them.
-- **Higher-income patients come back more often** (30% vs 25%). That's unexpected and worth
-  investigating before acting on it.
-- Diet, exercise, sex and living in a city or not make no real difference.
-- These factors point to *groups* worth focusing on. They're not strong enough to predict whether a
-  specific patient will be readmitted (a model using all of them scores an AUC of 0.56, where 0.5
-  is a coin flip).
 
 These are associations, not proof of cause: smoking, for example, may go together with other
 things that also lead to readmission.
