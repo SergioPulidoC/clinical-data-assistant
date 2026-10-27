@@ -4,13 +4,15 @@
 ## 1. The Problem I'm Tackling
 
 Clinical analysts have two kinds of patient data: a structured table (10,000 patients, 16
-features) and unstructured clinical notes (discharge summaries, lab reports, referrals, etc).
+features) and unstructured clinical notes (discharge summaries, lab reports, referrals, etc.).
 Getting answers out of them today means:
 * Writing queries or spreadsheets for every question about the table.
 * Reading notes one by one to find what a patient was taking or how they were treated.
 * No quick way to estimate a patient's risk from their characteristics.
 
-My goal with this Proof of Concept (POC) is to show how we can significantly reduce search time by combining all these challenges in a single solution by introducing different query tools, ML models and an LLM agent, while limiting the decisions taken by LLMs to minimize inaccuracies resulting from a bad calculation.
+My goal with this Proof of Concept (POC) is to show how a single assistant can cut that search
+time by combining query tools, ML models and an LLM agent, while keeping the LLM's decisions to a
+minimum so it can't invent a number, a medication or a source.
 
 ## 2. What This POC Does
 
@@ -24,7 +26,7 @@ My goal with this Proof of Concept (POC) is to show how we can significantly red
   graph", "what if her BMI were 35?").
 * **Says where every answer comes from**, and shows the evidence: the query that ran, the model
   inputs, or the note excerpts quoted.
-* **Explains the data**: the insights behind the models and the actionable risk factors are in
+* **Explains the data**: the insights behind the models and the risk factors are in
   [docs/INSIGHTS.md](docs/INSIGHTS.md).
 
 **It answers all of the brief's example questions**, which are also one click away in the app:
@@ -54,9 +56,6 @@ findings shaped the whole project:
 * **The 1,050 notes are 150 unique notes, each copied 7 times**, and they describe different
   patients from the table. They're deduplicated and treated as a separate source.
 
-The actionable insight came from an outcome the brief didn't ask about: **readmission** has real
-risk factors (smokers 33% vs 23%, ages 65–89 30% vs 23% for 18–34).
-
 ### The LLM understands, code computes and verifies
 
 The core design rule: **the language model only fills in constrained forms and writes short
@@ -74,7 +73,7 @@ summaries; code does every calculation and checks every claim.**
   grader keeps only those that actually answer, and the answer must cite them. Code checks every
   citation and number, and quotes the excerpts instead if a check fails. If nothing relevant is
   found, the assistant says so, or answers from general knowledge with a label. Conditions on
-  the patient (age, sex, patient ID) are applied by code before the search.
+  the patient (age, sex, patient ID, name) are applied by code before the search.
 * **Source labels** are written by code, never by the LLM.
 
 Everything runs **locally**: the LLM and the embedding model run on [Ollama](https://ollama.com),
@@ -86,18 +85,22 @@ so there are no API keys or costs, and no patient data leaves the machine.
 flowchart LR
     U([User]) --> APP[Streamlit app<br/>or terminal chat]
     APP --> AG[Agent]
-    AG --> G{Code checks:<br/>circular prediction?<br/>follow-up?}
+    AG --> G{Code checks:<br/>circular prediction?<br/>follow-up?<br/>patient ID or name?}
     G --> R[LLM router]
+    G -->|circular| F
     R -->|table| T[Query planner LLM<br/>→ pandas]
     R -->|prediction| P[Fact extraction LLM<br/>→ scikit-learn models]
     R -->|notes| N[Vector search → LLM grader<br/>→ cited answer]
     R -->|other| O[Short reply]
+    N -->|nothing relevant,<br/>about specific patients| NM(["Says no note matches,<br/>e.g. 'the diabetic patients<br/>in the notes are aged 38–48'"])
+    N -->|nothing relevant,<br/>general question| GK([General knowledge,<br/>labelled by code])
     T & P & N & O --> V[Code checks numbers,<br/>citations, evidence]
-    V --> A([Answer + source + evidence])
+    V -->|pass| A([Answer + source + evidence])
+    V -->|fail| F([Code-written reply: plain answer,<br/>quoted excerpts or a clarifying question])
 ```
 
 The [Architecture document](docs/ARCHITECTURE.md) walks through each flow in detail (table,
-prediction, notes and follow-ups), with a diagram for each and the checks that guard it.
+prediction, notes and follow-ups), with a diagram for each and the reasons behind every check.
 
 ## 5. Essential Python Libraries
 
@@ -190,7 +193,7 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
     pytest
     ruff check .
     ```
-    The 288 tests run in a few seconds and don't need Ollama: the LLM is replaced by fakes, so
+    The 295 tests run in a few seconds and don't need Ollama: the LLM is replaced by fakes, so
     they test the code around it (the checks, the query engine, the follow-up merging...).
 
 ### Project Layout
@@ -295,6 +298,8 @@ answers.
   repeated runs to report the spread.
 * **Tolerate typos** in the words code looks for ("graoh" for "graph"), checked against a
   dictionary so real words aren't mistaken for them.
+* **A fuller readmission analysis:** the risk factors cover smokers and older patients; the
+  other factors (such as income) and a readmission model would need more time to investigate.
 
 ## 10. Frequently Asked Questions (FAQ)
 
@@ -305,7 +310,7 @@ the models, the RAG pipeline and the evaluation.
 
 | Document | What's in it |
 |---|---|
-| [INSIGHTS.md](docs/INSIGHTS.md) | What the data says, and the actionable risk factors |
+| [INSIGHTS.md](docs/INSIGHTS.md) | What the data says, and the risk factors |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | How each kind of question flows through the system |
 | [DESIGN_CHOICES.md](docs/DESIGN_CHOICES.md) | Every major decision, with the alternatives considered |
 | [EVALUATION.md](docs/EVALUATION.md) | How each part was tested, and the results |
