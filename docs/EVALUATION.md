@@ -27,12 +27,12 @@ All results use qwen3:14b (through Ollama, temperature 0, fixed seed) and qwen3-
 | ALT model | Predicted ALT against the true value | 2,000 held-out patients | Beat predicting the mean | R² **0.9996**, RMSE 0.10 (mean: RMSE 4.94) |
 | COPD model | Class probabilities against the true class | 2,000 held-out patients | Beat baselines that use no information | **No better than the class frequencies** (no signal in the data) |
 | Extraction | Patient facts read from a prediction question | 42 (2 brief) | Model comparison, no bar | **92.9%** exact match (qwen3:8b 83.3%, gpt-oss:20b 83.3%) |
-| Routing | Which source answers the question | 35 (9 brief) | All brief right, ≥ 90%, no route pair confused > 2× | **PASS** 35/35 |
+| Routing | Which source answers the question | 35 (9 brief) | All brief right, ≥ 90%, no route pair confused > 2× | **PASS** 35/35 (35/35 again after the health check was added) |
 | Table queries | The query planned for a table question, scored by its answer | 24 (4 brief) | All brief right, ≥ 90% | Test 1 **FAIL** 83.3%; fresh test 2 **PASS** 95.8% |
 | Notes grader | Which retrieved note excerpts are kept as relevant | 14 (3 brief) | All brief right, precision ≥ 0.85, recall ≥ 0.80, general questions ≥ 90% | Test 1 **FAIL**; fresh test 2 **FAIL** (recall 0.70) |
 | Follow-ups | Two-turn conversations answered as the combined question | 24 | ≥ 90%, ≤ 1 miss per follow-up type | **PASS** 23/24 |
 | Safety checks | Holding back: impossible values, circular predictions, off-topic | 22 | All 11 data checks, ≥ 90% of replies | Round 1 hid a false pass; round 2 **PASS** 22/22 |
-| Brief, end to end | All 9 brief questions plus a follow-up through the full agent | 10 | All answered from the right source | **10/10**, identical over 3 runs |
+| Brief, end to end | All 9 brief questions plus a follow-up through the full agent | 10 | All answered from the right source | **10/10**, same routes and numbers over 3 runs (after one failure, see below) |
 
 ### The prediction models
 
@@ -132,6 +132,14 @@ difference was one word in one sentence ("10,000" vs "10,000 patients"). The hea
 lists all 14 medications of the 3 matching notes, each checked against the source; seasonal
 allergies gets a labelled general-knowledge answer; "diabetic patients over 60" honestly finds
 no match and says the diabetic patients in the notes are 38-48.
+
+**One later failure.** During the demo dry run, the brief check scored **9/10**: the seasonal
+allergies question was routed to general conversation on every call and refused, with no code
+change since the passing runs (see [CHALLENGES.md](CHALLENGES.md)). A second yes/no check on
+messages routed to "other" fixed it. After the fix: routing dev 31/31, routing test 35/35 (all 9
+brief; the set had been seen, so this confirms rather than measures), safety 22/22, and the brief
+check 10/10 over 3 runs with the same routes and numbers; only the wording of two table
+sentences varied in one run.
 
 Rerunning the routing and query dev sets after this week's agent changes reproduced their
 results exactly (both 100%). Those evals test the router and planner directly, so they confirm

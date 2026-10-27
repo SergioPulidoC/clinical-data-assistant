@@ -60,6 +60,17 @@ ROUTE_SCHEMA: JsonSchema = {
     "required": ["route"],
 }
 
+# A second, narrower question for messages routed to "other": one yes/no is more reliable than
+# the "never other" rule inside the four-way choice.
+HEALTH_CHECK_PROMPT = """Answer whether the message is about health or medicine: patients, a \
+disease, a symptom, a test, a medication, a treatment or medical knowledge."""
+
+HEALTH_CHECK_SCHEMA: JsonSchema = {
+    "type": "object",
+    "properties": {"about_health": {"type": "boolean"}},
+    "required": ["about_health"],
+}
+
 
 class RoutingError(ValueError):
     """Raised when the model's reply isn't a valid route."""
@@ -74,6 +85,9 @@ def system_prompt() -> str:
 def route_question(client: LLMClient, question: str) -> Route:
     """Ask the model which source answers the question; the schema allows only valid routes.
 
+    A message routed to "other" that is about health goes to the notes instead, which answer
+    general medical questions from general knowledge when no note covers them.
+
     Raises:
         RoutingError: If the reply isn't JSON with a known route.
     """
@@ -82,6 +96,24 @@ def route_question(client: LLMClient, question: str) -> Route:
         response_schema=ROUTE_SCHEMA,
     )
     try:
-        return Route(json.loads(response.content)["route"])
+        route = Route(json.loads(response.content)["route"])
     except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
         raise RoutingError(f"Not a valid route: {response.content[:200]!r}") from exc
+    if route is Route.OTHER and is_about_health(client, question):
+        return Route.DOCUMENTS
+    return route
+
+
+def is_about_health(client: LLMClient, question: str) -> bool:
+    """One yes/no call; a malformed reply counts as no, keeping the router's choice."""
+    response = client.chat(
+        [
+            {"role": "system", "content": HEALTH_CHECK_PROMPT},
+            {"role": "user", "content": question},
+        ],
+        response_schema=HEALTH_CHECK_SCHEMA,
+    )
+    try:
+        return json.loads(response.content)["about_health"] is True
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return False

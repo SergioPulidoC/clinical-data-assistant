@@ -78,6 +78,11 @@ One LLM call with a schema that allows only `table`, `prediction`, `documents` o
 prompt describes what each source contains (the table's columns, what the models predict, what
 the notes are) and has no example questions, so no prompt wording can leak into the eval sets.
 
+A message routed to `other` gets a second, narrower yes/no call: is it about health or medicine?
+If yes, it goes to the notes, which answer general medical questions from general knowledge when
+no note covers them. A choice among four is where the router occasionally slipped on a medical
+question; a single yes/no is harder to get wrong, and it only costs a call on `other` messages.
+
 ## The table flow
 
 ```mermaid
@@ -245,6 +250,7 @@ each model input and how it was handled, and the note excerpts quoted.
 |---|---|---|
 | Follow-up rewrite | `{question}` | Only called when the message refers back; an unchanged rewrite is retried, then the user is asked |
 | Router | One of 4 routes | Schema enum |
+| Health check (only after `other`) | `{about_health}` | Schema; broken reply keeps `other` |
 | Query planner | `QuerySpec` | Schema (real columns and values), validation, literal codes in the question |
 | Table answer | Free text | Every number must be in the result |
 | Fact extraction | Value + phrase per feature | Phrase in the message, number or code in the phrase |

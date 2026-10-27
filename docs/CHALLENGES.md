@@ -618,9 +618,20 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   a fixed seed make replies repeatable only as far as the runtime allows; GPU arithmetic and
   Ollama's prompt caching can still change a borderline choice. Ollama had also auto-updated
   (0.40.10 to 0.40.11) since the test was first run.
-- **What we did.** Recorded it rather than tuning the prompt on a spent test set. The reported
-  routing result stays the original run; a borderline general-knowledge question is the case to
-  watch.
-- **With another week.** Measure run-to-run spread by repeating every eval several times, pin
-  the Ollama version, and make the router's general-knowledge rule harder to miss (on the dev
-  set, then a fresh test).
+- **First response.** Recorded it rather than tuning the prompt on a spent test set, and kept the
+  original routing result.
+- **It came back.** Later, during the demo dry run, the same question was routed to
+  general conversation on every call (5 out of 5), including in the brief check (9/10). It had
+  routed correctly that morning, with no code change in between, and only the capitalized
+  wording failed: "what are…" routed correctly. Unloading the embedding model didn't change it.
+- **Fix.** A message routed to "other" now gets a second, narrower LLM call: a yes/no on whether
+  it's about health or medicine. If yes, it goes to the notes, which answer from general
+  knowledge when no note covers it. A choice among four is where the router slipped; a single
+  yes/no is harder to get wrong, and it only runs on "other" messages (about 0.3 s).
+- **Evidence.** The allergies question routes to the notes on every call. Greetings, "capital of
+  France" and "a poem about hospitals" stay "other". Routing dev 31/31 and test 35/35 (all 9
+  brief), safety 22/22, brief check 10/10 with the same routes and numbers over 3 runs. The
+  routing test set had been seen before, so its rerun confirms the fix rather than measuring it
+  fresh.
+- **With another week.** Measure run-to-run spread by repeating every eval several times, and
+  pin the Ollama version.

@@ -31,7 +31,7 @@ A tool-calling agent lets the LLM decide which tools to call, in what order and 
 Every extra decision is another chance to pick the wrong tool or the wrong parameters, and every
 question in the brief needs exactly one source, so one routing decision is enough. LangChain
 would be an extra dependency for a flow this simple, and it would hide steps I want to see, test
-and change. In plain Python, every step is visible and the 295 unit tests run without a model.
+and change. In plain Python, every step is visible and the 298 unit tests run without a model.
 
 ### 3. How do you stop the LLM from making things up?
 
@@ -149,7 +149,9 @@ exact match; qwen3:8b and gpt-oss:20b scored 83.3%.
 ### 12. How did you evaluate the system? How do you know it works?
 
 - **The brief's questions are the gold set.** Others wrote them, and all 10 (the 9 questions plus
-  a follow-up) are answered from the right source, identically over 3 runs.
+  a follow-up) are answered from the right source, with the same numbers over 3 runs. One day
+  the seasonal allergies question slipped to small talk; a second check on "other" messages
+  fixed it.
 - **Every LLM decision has its own eval** (routing, extraction, table queries, the grader,
   follow-ups, safety). The questions are built answer-first: code picks the answer, a different
   model writes a question for it, and I reviewed each one.

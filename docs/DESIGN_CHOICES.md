@@ -22,7 +22,7 @@ then the tool for that source runs, then code checks the answer.
   dependency and hide the steps the interview is about.
 
 **Why.** Every question in the brief needs exactly one source, so one routing decision is enough.
-A fixed flow makes every step visible, testable with a fake LLM (the 295 unit tests need no
+A fixed flow makes every step visible, testable with a fake LLM (the 298 unit tests need no
 model), and measurable on its own: routing has its own eval (35/35).
 
 **Trade-off.** A question that needs two sources at once ("compare the table's smokers with the
@@ -83,8 +83,9 @@ our own notes**; the retrieval checks on the brief's questions passed with this 
 recall@k comparison is on the "another week" list.
 
 **Trade-off.** Temperature 0 doesn't make replies identical across runs (GPU arithmetic varies
-slightly), so the router occasionally picks differently for the same question. The brief check
-gave identical answers over 3 runs, but repeated runs are needed to report the spread.
+slightly), so a borderline routing choice can flip: the brief's seasonal allergies question was
+sent to general conversation on some days. A second yes/no check on "other" messages ("is this
+about health?") now catches it. Repeated runs are still needed to report the spread.
 
 ## 4. The two prediction models, and shipping a COPD model with no signal
 

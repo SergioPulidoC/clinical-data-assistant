@@ -62,7 +62,8 @@ The core design rule: **the language model only fills in constrained forms and w
 summaries; code does every calculation and checks every claim.**
 
 * **Routing:** the LLM picks one of four routes (table, prediction, notes, other) from a fixed
-  list.
+  list. A message sent to "other" gets a second yes/no check, so a medical question can't slip
+  through as small talk.
 * **Table questions:** the LLM fills in a query form whose columns and values are restricted to
   the real table. Pandas computes the answer. The LLM then describes the result, and code
   rejects the description if it contains any number that isn't in the result.
@@ -193,7 +194,7 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
     pytest
     ruff check .
     ```
-    The 295 tests run in a few seconds and don't need Ollama: the LLM is replaced by fakes, so
+    The 298 tests run in a few seconds and don't need Ollama: the LLM is replaced by fakes, so
     they test the code around it (the checks, the query engine, the follow-up merging...).
 
 ### Project Layout
@@ -233,7 +234,7 @@ included) and how to rerun them are in the [Evaluation document](docs/EVALUATION
 | Notes grader (14) | FAIL on recall (0.70 against a 0.80 bar), precision 0.95 |
 | Follow-ups (24) | PASS, 23/24 |
 | Safety checks (22) | PASS, 22/22 |
-| The brief's questions, end to end | 10/10, identical over 3 runs |
+| The brief's questions, end to end | 10/10, same routes and numbers over 3 runs (after one routing failure was fixed) |
 
 The bugs found along the way, and how each was fixed, are in
 [docs/CHALLENGES.md](docs/CHALLENGES.md).

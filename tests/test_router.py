@@ -4,6 +4,7 @@ from collections.abc import Sequence
 import pytest
 
 from data_doctor.agent.router import (
+    HEALTH_CHECK_SCHEMA,
     ROUTE_SCHEMA,
     Route,
     RoutingError,
@@ -15,8 +16,10 @@ from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
 
 
 class FakeLLM(LLMClient):
-    def __init__(self, content: str) -> None:
-        self.content = content
+    """Replies with the given contents in order, repeating the last one."""
+
+    def __init__(self, *contents: str) -> None:
+        self.contents = list(contents)
         self.schemas: list = []
 
     def chat(
@@ -26,7 +29,8 @@ class FakeLLM(LLMClient):
         response_schema: JsonSchema | None = None,
     ) -> ChatResponse:
         self.schemas.append(response_schema)
-        return ChatResponse(content=self.content)
+        content = self.contents.pop(0) if len(self.contents) > 1 else self.contents[0]
+        return ChatResponse(content=content)
 
 
 def test_route_is_read_from_constrained_reply():
@@ -40,6 +44,24 @@ def test_route_is_read_from_constrained_reply():
 def test_invalid_replies_raise(content):
     with pytest.raises(RoutingError):
         route_question(FakeLLM(content), "anything")
+
+
+OTHER = json.dumps({"route": "other"})
+
+
+@pytest.mark.parametrize(
+    ("health_reply", "expected"),
+    [
+        (json.dumps({"about_health": True}), Route.DOCUMENTS),
+        (json.dumps({"about_health": False}), Route.OTHER),
+        ("not json", Route.OTHER),
+    ],
+)
+def test_other_is_rechecked_for_health(health_reply, expected):
+    llm = FakeLLM(OTHER, health_reply)
+
+    assert route_question(llm, "What are the symptoms of seasonal allergies?") is expected
+    assert llm.schemas == [ROUTE_SCHEMA, HEALTH_CHECK_SCHEMA]
 
 
 def test_prompt_describes_every_route():
