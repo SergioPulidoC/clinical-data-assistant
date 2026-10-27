@@ -31,8 +31,11 @@ _FEMALE = re.compile(r"\b(women|woman|female|females)\b", re.I)
 _MALE = re.compile(r"\b(men|man|male|males)\b", re.I)
 # An ID that no note has can only be recognized by the word before it: "id PAT-000",
 # "ID: x9", "patient P-12".
+# It needs a letter and a digit, as every ID in the notes has: "patient 55 years old" is an age.
 _ID_AFTER_WORD = re.compile(
-    r"\b(?:id|patient)\b\s*(?:number\s*)?(?:is\s*|:\s*|#\s*)?([a-z0-9][\w-]*\d[\w-]*)", re.I
+    r"\b(?:id|patient)\b\s*(?:number\s*)?(?:is\s*|:\s*|#\s*)?"
+    r"((?=[\w-]*[a-z])(?=[\w-]*\d)[a-z0-9][\w-]*)",
+    re.I,
 )
 _WORD = re.compile(r"[\w-]+")
 

@@ -15,7 +15,9 @@ flowchart TD
     C -->|no| F{Builds on the previous<br/>table or prediction answer?<br/>code}
     F -->|yes| FT[Same flow as the previous answer,<br/>merged by code]
     F -->|no| RW[Refers back to earlier messages?<br/>code decides; LLM rewrites]
-    RW --> R[Router<br/>LLM, 4 fixed choices]
+    RW --> ID{Names a patient ID?<br/>code}
+    ID -->|yes| N
+    ID -->|no| R[Router<br/>LLM, 4 fixed choices]
     R -->|table| T[Table flow]
     R -->|prediction| P[Prediction flow]
     R -->|documents| N[Notes flow]
@@ -51,8 +53,8 @@ flowchart LR
 
 ## Before routing: code checks
 
-Two checks run before the router, because getting them wrong is costly and plain code gets them
-right:
+Three checks run before the router, because getting them wrong is costly and plain code gets
+them right:
 
 * **Circular predictions.** "Predict the ALT of a patient whose ALT is 31.5" has nothing to
   predict. Code spots a prediction word plus a stated value for the same target, and explains
@@ -62,6 +64,8 @@ right:
   "same", "what about") or asks for a chart, and the previous answer was a table or prediction,
   it goes straight back to that flow, and code merges it with the previous query or patient
   (see [Follow-ups](#follow-ups)).
+* **Patient IDs.** Only the notes have patient IDs, so a question naming one (a known ID, or one
+  written after "id" or "patient") goes to the notes flow without asking the router.
 
 Any other message that refers back is rewritten into a standalone question by the LLM, which
 only sees the user's earlier messages, not the assistant's answers. This keeps result numbers out

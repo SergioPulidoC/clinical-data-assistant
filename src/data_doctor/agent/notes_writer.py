@@ -45,7 +45,7 @@ def answer_problems(
     """Why an answer can't be trusted: no citation, an unknown note, or an unsupported number.
 
     Numbers may come from anything the writer was shown: the question, each excerpt and its
-    patient line (age, patient ID).
+    patient's age.
     """
     allowed = {hit.chunk.doc_id for hit in hits}
     cited = set(_CITATION.findall(text))
@@ -67,7 +67,9 @@ def quoted_answer(hits: Sequence[Hit], notes: dict[str, Note]) -> str:
     """A code-written fallback: the relevant excerpts quoted as they are, grouped by note."""
     lines = ["Here is what the matching notes say:"]
     for doc_id in dict.fromkeys(hit.chunk.doc_id for hit in hits):
-        lines.append(f"\n[{doc_id}] {_patient(notes[doc_id])}")
+        note = notes[doc_id]
+        patient_id = f", patient ID {note.patient_id}" if note.patient_id else ""
+        lines.append(f"\n[{doc_id}] {_patient(note)}{patient_id}")
         for hit in hits:
             if hit.chunk.doc_id == doc_id:
                 lines.append(f"{hit.chunk.section}:\n{hit.chunk.body}")
@@ -94,7 +96,7 @@ def _excerpts(hits: Sequence[Hit], notes: dict[str, Note]) -> str:
 
 
 def _patient(note: Note) -> str:
+    """Sex and age only: shown patient IDs made the writer answer "the patient" from one note."""
     sex = note.sex.lower() if note.sex else "patient of unknown sex"
     age = f"{note.age} years old" if note.age is not None else "age unknown"
-    patient_id = f", patient ID {note.patient_id}" if note.patient_id else ""
-    return f"{sex}, {age}{patient_id}"
+    return f"{sex}, {age}"

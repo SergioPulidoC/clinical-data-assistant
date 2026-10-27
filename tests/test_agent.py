@@ -469,6 +469,15 @@ def test_circular_prediction_requests_are_caught_by_code(message, circular):
     assert (circular_reply(message) is not None) is circular
 
 
+def test_a_question_naming_a_patient_id_goes_to_the_notes_without_routing(patients):
+    llm = ScriptedLLM()  # any LLM call fails the test
+
+    answer = agent(llm, patients).answer("What was the temperature of patient id PAT-0?")
+
+    assert answer.route is Route.DOCUMENTS
+    assert answer.text == "No clinical note has patient ID PAT-0."
+
+
 def test_a_circular_request_is_refused_before_routing(patients):
     llm = ScriptedLLM()  # any LLM call fails the test
 

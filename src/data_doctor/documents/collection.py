@@ -26,6 +26,10 @@ class NoteCollection:
     chunks: list[Chunk]
     index: VectorIndex
 
+    def patient_ids(self) -> set[str]:
+        """Every patient ID the notes contain."""
+        return {note.patient_id for note in self.notes.values() if note.patient_id}
+
 
 def load_collection(
     embedder: Embedder,

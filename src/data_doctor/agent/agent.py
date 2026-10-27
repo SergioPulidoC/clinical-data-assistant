@@ -17,6 +17,7 @@ from data_doctor.agent.conversation import (
     without_references,
 )
 from data_doctor.agent.extraction import Extraction
+from data_doctor.agent.note_filters import note_filter
 from data_doctor.agent.notes_answer import answer_from_notes
 from data_doctor.agent.prediction import PredictionAnswer, answer_prediction, circular_reply
 from data_doctor.agent.query_planner import UnknownValueError, asks_for_chart, plan_query
@@ -120,7 +121,9 @@ class Agent:
         question = standalone_question(self.client, history, message)
         if question is None:
             return AgentAnswer(Route.OTHER, UNRESOLVED_FOLLOW_UP, CLARIFICATION_SOURCE, message)
-        route = route_question(self.client, question)
+        # Only the notes have patient IDs, so code routes those questions without the LLM.
+        names_patient = note_filter(question, self.notes.patient_ids()).patient_id is not None
+        route = Route.DOCUMENTS if names_patient else route_question(self.client, question)
         if route is Route.TABLE:
             return self._table(question)
         if route is Route.PREDICTION:

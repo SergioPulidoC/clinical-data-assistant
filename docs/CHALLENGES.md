@@ -511,11 +511,16 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   note's ID; a question that contains a known ID (or one written after "id" or "patient") only
   searches that ID's notes. All of them are used rather than the usual 6 excerpts, so the answer
   can't miss a note that disagrees. When several notes share the ID, code says so before the
-  answer; an ID no note has gets "No clinical note has patient ID ...". The writer sees each
-  excerpt's patient ID, and the number check now reads exactly what the writer was shown.
-- **Evidence.** PAT-789012 cites all 8 notes and reports both readings (72 and 78 bpm);
-  PAT-45678 gives doc 40's 78 bpm; an unknown ID gets the no-match reply. The brief check still
-  passes, with the same answers as before.
+  answer; an ID no note has gets "No clinical note has patient ID ...". A question naming an ID
+  goes to the notes without the router: only the notes have IDs, and the router had once sent
+  "the temperature of the patient with an id PAT-789012" to general conversation.
+- **Second mistake, reverted.** Showing each excerpt's patient ID to the writer made it answer
+  "the heart attack patient" from one of the three heart attack notes. The writer doesn't need
+  IDs (an ID question's excerpts all share it, and code states it), so only the code-written
+  quoted fallback shows them. The number check now reads exactly what the writer was shown.
+- **Evidence.** PAT-789012 uses all 8 notes and reports both heart-rate readings (72 and 78
+  bpm); PAT-45678 gives doc 40's 78 bpm; an unknown ID gets the no-match reply. The brief check
+  still passes, with all three heart attack patients answered.
 
 ## 7. The web app
 

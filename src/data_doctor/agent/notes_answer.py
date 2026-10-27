@@ -46,8 +46,7 @@ def answer_from_notes(
     client: LLMClient, embedder: Embedder, collection: NoteCollection, question: str
 ) -> NotesAnswer:
     """Answer from the notes, or explain honestly why they can't answer."""
-    patient_ids = {n.patient_id for n in collection.notes.values() if n.patient_id}
-    conditions = note_filter(question, patient_ids)
+    conditions = note_filter(question, collection.patient_ids())
     allowed = None if conditions.is_empty() else conditions.doc_ids(collection.notes.values())
     # Every note with the asked-for ID is used, so the answer can't miss one that disagrees.
     limit = CANDIDATES if conditions.patient_id else MAX_EXCERPTS

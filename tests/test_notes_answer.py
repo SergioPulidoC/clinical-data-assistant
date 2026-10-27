@@ -89,6 +89,7 @@ def graded(relevant: list[str], specific: bool) -> str:
         ("Heart rate of the patient with the id PAT-000?", NoteFilter(patient_id="PAT-000")),
         ("Vitals for pat-789012", NoteFilter(patient_id="PAT-789012")),  # a known ID
         ("What is patient P-12 taking?", NoteFilter(patient_id="P-12")),
+        ("COPD risk for a patient 55 years old", NoteFilter()),  # an age, not an ID
         ("What is the patient ID of the heart attack patient?", NoteFilter()),
     ],
 )
@@ -223,4 +224,5 @@ def test_the_patient_line_shown_to_the_writer_backs_its_numbers():
     hits = hits_for(shared, "doc_c")
     text = "The 52-year-old patient PAT-9 takes aspirin 81 mg [doc_c]."
 
-    assert answer_problems(text, "Meds?", hits, shared.notes) == []
+    assert answer_problems(text, "Meds of PAT-9?", hits, shared.notes) == []
+    assert "patient ID PAT-9" in quoted_answer(hits, shared.notes)  # the fallback names it
