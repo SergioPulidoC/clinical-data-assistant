@@ -21,20 +21,22 @@ grader, the answer checks and the source labels. What changes is what sits behin
 
 ## Architecture
 
+Each box is a job from the POC, with the AWS service that does it.
+
 ```mermaid
 flowchart LR
-    U([Clinician]) --> COG[Cognito<br/>sign-in]
-    COG --> UI[Streamlit<br/>ECS Fargate]
-    UI --> APIG[API Gateway]
-    APIG --> AG[Agent Lambda<br/>same Python code]
-    AG <--> DDB[(DynamoDB<br/>conversations)]
-    AG --> BR[Bedrock<br/>LLM calls]
-    AG --> KB[Bedrock Knowledge Base<br/>Retrieve only]
-    AG --> SM[SageMaker Serverless<br/>ALT and COPD models]
-    AG --> S3T[(S3: patient table<br/>Parquet)]
-    KB --> OS[(OpenSearch<br/>Serverless)]
-    S3N[(S3: clinical notes)] -->|new note| KB
-    TR[SageMaker Pipeline<br/>train, evaluate] --> REG[Model Registry]
+    U([Clinician]) --> COG[Sign-in<br/>Cognito]
+    COG --> UI[Chat interface<br/>Streamlit on ECS Fargate]
+    UI --> APIG[Web API<br/>API Gateway]
+    APIG --> AG[Agent: routing, tools<br/>and answer checks<br/>Lambda]
+    AG <--> DDB[(Conversation memory<br/>DynamoDB)]
+    AG -->|routing, planning, grading,<br/>writing, short replies| BR[LLM<br/>Bedrock]
+    AG --> KB[Notes search<br/>Bedrock Knowledge Base]
+    AG --> SM[ALT and COPD models<br/>SageMaker Serverless Inference]
+    AG --> S3T[(Patient table<br/>S3)]
+    KB --> OS[(Note vectors<br/>OpenSearch Serverless)]
+    S3N[(Clinical notes<br/>S3)] -->|new notes get indexed| KB
+    TR[Retraining<br/>SageMaker Pipelines] --> REG[Model versions<br/>SageMaker Model Registry]
     REG -->|approved version| SM
 ```
 
