@@ -69,6 +69,13 @@ class NoteFilter:
         parts += [f"the name {self.patient_name}"] if self.patient_name else []
         return " and ".join(parts)
 
+    def selection_note(self) -> str:
+        """Tells the writer why the notes were chosen and that they may be different patients."""
+        return (
+            f"These notes were selected because they match {self.identity()}. They may be "
+            "different patients who share it, so answer for each note."
+        )
+
     def matches(self, note: Note) -> bool:
         """Whether the note's patient meets every condition (unknown ages never match an age)."""
         if self.sex is not None and note.sex != self.sex:

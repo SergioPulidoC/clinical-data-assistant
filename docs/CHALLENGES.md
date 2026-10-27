@@ -523,10 +523,21 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **The writer still dropped notes.** With 8 notes, it answered for 2 and left out the two that
   disagreed (78 bpm against 72). Code now requires an answer to cite every note the grader kept;
   otherwise the excerpts are quoted. The number check reads exactly what the writer was shown.
-- **Evidence.** PAT-789012 covers all 8 notes and both heart-rate readings; adding "named Sarah
-  Miller" narrows it to the 3 right notes; "Jane Doe" answers each of the notes used and says
-  how many of the 49 that is; an unknown ID gets the no-match reply. The brief check still
-  passes, with all three heart attack patients answered.
+- **Search let one note crowd out another.** For an ID shared by two notes, all 15 candidates but
+  one came from the same note, and the long ID dominated the query, ranking Patient Information
+  sections first. For a named patient, the search now leaves the ID and name out (code already
+  used them), and the matching notes take turns: each note's best section, then each note's
+  second best, and so on.
+- **Evidence.** PAT-789012 covers 7 or 8 of its 8 notes depending on the run, with both
+  heart-rate readings; adding "named Sarah Miller" narrows it to the 3 right notes; "Jane Doe"
+  answers each note used and says how many of the 49 that is; an unknown ID gets the no-match
+  reply. The brief check still passes, with all three heart attack patients answered.
+- **What's left.** Every matching note now reaches the grader, but the grader still drops some
+  relevant ones (its known recall gap): asked for the chief complaint of an ID shared by two
+  notes, it kept one. The answer says so ("the answer uses the 1 that answer the question").
+  Telling the grader the notes may be different patients made it worse (it kept the wrong
+  sections), so that was reverted. Names no note contains aren't recognized, since names have no
+  pattern code could spot.
 
 ## 7. The web app
 

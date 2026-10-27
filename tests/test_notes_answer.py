@@ -8,7 +8,7 @@ import pytest
 
 from data_doctor.agent.grader import grade
 from data_doctor.agent.note_filters import NoteFilter, note_filter
-from data_doctor.agent.notes_answer import GENERAL_KNOWLEDGE_LABEL, answer_from_notes
+from data_doctor.agent.notes_answer import GENERAL_KNOWLEDGE_LABEL, answer_from_notes, take_turns
 from data_doctor.agent.notes_writer import answer_problems, quoted_answer
 from data_doctor.documents.chunks import build_chunks
 from data_doctor.documents.collection import NoteCollection
@@ -257,3 +257,14 @@ def test_an_answer_must_cite_every_note_the_grader_kept():
     problems = answer_problems("Aspirin 81 mg [doc_a].", "Meds?", hits, shared.notes)
 
     assert problems == ["skips note doc_b"]
+
+
+def test_each_named_patients_note_takes_its_turn_in_the_candidates():
+    chunks = collection_of(NOTES).chunks
+    ranked = [Hit(c, 1.0) for c in chunks if c.doc_id == "doc_mi"] + [
+        Hit(c, 0.5) for c in chunks if c.doc_id == "doc_dm"
+    ]
+
+    turns = take_turns(ranked, 3)
+
+    assert [h.chunk.doc_id for h in turns] == ["doc_mi", "doc_dm", "doc_mi"]

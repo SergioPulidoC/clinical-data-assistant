@@ -186,7 +186,8 @@ flowchart TD
 * **Patient IDs and names aren't unique.** They're placeholders shared by notes about different
   patients (PAT-789012 by 8 notes, "Jane Doe" by 49). A question about one uses up to all 15
   candidates, not just 6 excerpts, and code says when several notes match and how many the
-  answer uses. IDs stay out of the embedded text: many
+  answer uses. Their search leaves the ID and name out and lets the matching notes take turns,
+  so one note's sections can't crowd out another's. IDs stay out of the embedded text: many
   are long random strings that would blur the search for everything else.
 * **Search uses no generative model.** The question is embedded once, with an instruction in
   front ("Given a clinician's question, retrieve sections of clinical notes that answer it"), as

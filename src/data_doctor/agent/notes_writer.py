@@ -28,20 +28,15 @@ def write_notes_answer(
     question: str,
     hits: Sequence[Hit],
     notes: dict[str, Note],
-    selected_for: str | None = None,
+    context: str = "",
 ) -> str:
     """The model's answer if its citations and numbers check out, else the excerpts quoted.
 
     Args:
-        selected_for: Who code already restricted the notes to (e.g. "the name Jane Doe"), so
-            the model doesn't doubt excerpts that don't repeat the name.
+        context: A line from code about how the notes were selected (e.g. by a patient name
+            that excerpts don't repeat), shown before the excerpts.
     """
-    selected = (
-        f"These notes were selected because they match {selected_for}. They may be different "
-        "patients who share it, so answer for each note.\n\n"
-        if selected_for
-        else ""
-    )
+    selected = f"{context}\n\n" if context else ""
     response = client.chat(
         [
             {"role": "system", "content": NOTES_ANSWER_PROMPT},

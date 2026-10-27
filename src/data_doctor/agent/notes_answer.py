@@ -1,11 +1,12 @@
 """Answer from the clinical notes: filter by code, search, grade, then answer or explain why not.
 
-Flow: patient conditions (age, sex) narrow the notes by code -> search -> the grader keeps the
-excerpts that answer the question -> a cited answer, checked by code. If nothing passes:
+Flow: patient conditions (age, sex, ID, name) narrow the notes by code -> search -> the grader
+keeps the excerpts that answer the question -> a cited answer, checked by code. If nothing passes:
 a general medical question gets a labeled general-knowledge answer; a question about specific
 patients gets an honest "no note matches", plus what the notes do contain.
 """
 
+import re
 from dataclasses import dataclass
 
 from data_doctor.agent.grader import grade
@@ -50,13 +51,14 @@ def answer_from_notes(
     allowed = None if conditions.is_empty() else conditions.doc_ids(collection.notes.values())
     # For a named patient, every relevant candidate is used (not just 6), so the answer is less
     # likely to miss a note that disagrees.
-    limit = CANDIDATES if conditions.names_patient() else MAX_EXCERPTS
-    relevant, specific = _relevant(client, embedder, collection, question, allowed, limit)
+    named = conditions if conditions.names_patient() else None
+    limit = CANDIDATES if named else MAX_EXCERPTS
+    relevant, specific = _relevant(client, embedder, collection, question, allowed, limit, named)
     if relevant:
-        who = conditions.identity() if conditions.names_patient() else None
-        text = write_notes_answer(client, question, relevant, collection.notes, who)
-        if who and allowed and len(allowed) > 1:
-            text = _shared_patient_note(who, len(allowed), relevant) + text
+        context = named.selection_note() if named else ""
+        text = write_notes_answer(client, question, relevant, collection.notes, context)
+        if named and allowed and len(allowed) > 1:
+            text = _shared_patient_note(named.identity(), len(allowed), relevant) + text
         return NotesAnswer(text, "notes", tuple(relevant))
     if conditions.names_patient():
         return NotesAnswer(_no_patient_match(conditions.identity(), allowed), "no_match", ())
@@ -74,14 +76,48 @@ def _relevant(
     question: str,
     allowed: set[str] | None,
     limit: int = MAX_EXCERPTS,
+    named: NoteFilter | None = None,
 ) -> tuple[list[Hit], bool]:
     """The excerpts the grader keeps (at most `limit`), and whether the question is about
-    specific patients."""
+    specific patients.
+
+    For a patient named by ID or name, the search leaves the ID and name out (code already used
+    them, and a long ID would outweigh the rest of the question), and every matching note takes
+    its turn, so one note's sections can't crowd out another's.
+    """
     if allowed is not None and not allowed:
         return [], True
-    hits = collection.index.search(question, embedder, k=CANDIDATES, doc_ids=allowed)
+    if named is None:
+        hits = collection.index.search(question, embedder, k=CANDIDATES, doc_ids=allowed)
+    else:
+        every = collection.index.search(
+            _without_identity(question, named), embedder, k=len(collection.chunks), doc_ids=allowed
+        )
+        hits = take_turns(every, CANDIDATES)
     grading = grade(client, question, hits)
     return grading.relevant[:limit], grading.about_specific_patients
+
+
+def take_turns(hits: list[Hit], k: int) -> list[Hit]:
+    """The best hit of each note, then each note's second best, and so on, up to k hits."""
+    by_note: dict[str, list[Hit]] = {}
+    for hit in hits:
+        by_note.setdefault(hit.chunk.doc_id, []).append(hit)
+    turns = [
+        note_hits[rank]
+        for rank in range(len(hits))
+        for note_hits in by_note.values()
+        if rank < len(note_hits)
+    ]
+    return turns[:k]
+
+
+def _without_identity(question: str, named: NoteFilter) -> str:
+    """The question without the patient ID and name it names."""
+    for value in (named.patient_id, named.patient_name):
+        if value:
+            question = re.sub(re.escape(value), "", question, flags=re.IGNORECASE)
+    return question
 
 
 def _shared_patient_note(who: str, matching: int, relevant: list[Hit]) -> str:
