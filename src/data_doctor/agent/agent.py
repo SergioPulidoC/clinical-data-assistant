@@ -121,9 +121,12 @@ class Agent:
         question = standalone_question(self.client, history, message)
         if question is None:
             return AgentAnswer(Route.OTHER, UNRESOLVED_FOLLOW_UP, CLARIFICATION_SOURCE, message)
-        # Only the notes have patient IDs, so code routes those questions without the LLM.
-        names_patient = note_filter(question, self.notes.patient_ids()).patient_id is not None
-        route = Route.DOCUMENTS if names_patient else route_question(self.client, question)
+        # Only the notes have patient IDs and names, so code routes those questions itself.
+        conditions = note_filter(question, self.notes.patient_ids(), self.notes.patient_names())
+        if conditions.names_patient():
+            route = Route.DOCUMENTS
+        else:
+            route = route_question(self.client, question)
         if route is Route.TABLE:
             return self._table(question)
         if route is Route.PREDICTION:

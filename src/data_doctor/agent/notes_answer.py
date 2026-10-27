@@ -21,10 +21,10 @@ GENERAL_KNOWLEDGE_LABEL = (
     "The clinical notes don't cover this, so this answer comes from general medical "
     "knowledge, not from the documents:"
 )
-# Some notes about different patients (different ages, sexes and conditions) share an ID.
-SHARED_ID_NOTE = (
-    "{count} different notes use patient ID {id}, and they may describe different patients, "
-    "so each note is answered separately.\n\n"
+# Notes about different patients (different ages and conditions) share IDs and names.
+SHARED_PATIENT_NOTE = (
+    "{count} different notes match {who}, and they may describe different patients, so each "
+    "note is answered separately{coverage}.\n\n"
 )
 
 
@@ -46,18 +46,20 @@ def answer_from_notes(
     client: LLMClient, embedder: Embedder, collection: NoteCollection, question: str
 ) -> NotesAnswer:
     """Answer from the notes, or explain honestly why they can't answer."""
-    conditions = note_filter(question, collection.patient_ids())
+    conditions = note_filter(question, collection.patient_ids(), collection.patient_names())
     allowed = None if conditions.is_empty() else conditions.doc_ids(collection.notes.values())
-    # Every note with the asked-for ID is used, so the answer can't miss one that disagrees.
-    limit = CANDIDATES if conditions.patient_id else MAX_EXCERPTS
+    # For a named patient, every relevant candidate is used (not just 6), so the answer is less
+    # likely to miss a note that disagrees.
+    limit = CANDIDATES if conditions.names_patient() else MAX_EXCERPTS
     relevant, specific = _relevant(client, embedder, collection, question, allowed, limit)
     if relevant:
-        text = write_notes_answer(client, question, relevant, collection.notes)
-        if conditions.patient_id and allowed and len(allowed) > 1:
-            text = SHARED_ID_NOTE.format(count=len(allowed), id=conditions.patient_id) + text
+        who = conditions.identity() if conditions.names_patient() else None
+        text = write_notes_answer(client, question, relevant, collection.notes, who)
+        if who and allowed and len(allowed) > 1:
+            text = _shared_patient_note(who, len(allowed), relevant) + text
         return NotesAnswer(text, "notes", tuple(relevant))
-    if conditions.patient_id:
-        return NotesAnswer(_no_id_match(conditions.patient_id, allowed), "no_match", ())
+    if conditions.names_patient():
+        return NotesAnswer(_no_patient_match(conditions.identity(), allowed), "no_match", ())
     if specific or not conditions.is_empty():
         text = _no_match(client, embedder, collection, question, conditions)
         return NotesAnswer(text, "no_match", ())
@@ -82,13 +84,20 @@ def _relevant(
     return grading.relevant[:limit], grading.about_specific_patients
 
 
-def _no_id_match(patient_id: str, allowed: set[str] | None) -> str:
-    """Why notes can't answer a question about one patient ID."""
+def _shared_patient_note(who: str, matching: int, relevant: list[Hit]) -> str:
+    """Warns that several notes share the ID or name, and how many of them the answer uses."""
+    used = len({hit.chunk.doc_id for hit in relevant})
+    coverage = "" if used == matching else f"; the answer uses the {used} that answer the question"
+    return SHARED_PATIENT_NOTE.format(count=matching, who=who, coverage=coverage)
+
+
+def _no_patient_match(who: str, allowed: set[str] | None) -> str:
+    """Why notes can't answer a question about a patient named by ID or name."""
     if not allowed:
-        return f"No clinical note has patient ID {patient_id}."
+        return f"No clinical note matches {who}."
     return (
-        f"The {len(allowed)} note(s) with patient ID {patient_id} don't contain information "
-        "that answers this question."
+        f"The {len(allowed)} note(s) matching {who} don't contain information that answers "
+        "this question."
     )
 
 

@@ -36,6 +36,7 @@ class Note:
         age: Age in years at the note's date (None if a date couldn't be read).
         patient_id: The patient ID as written. Not unique: some notes about different
             patients share placeholder IDs.
+        patient_name: The patient's name (the note's first "Name" field). Also not unique.
     """
 
     doc_id: str
@@ -47,6 +48,7 @@ class Note:
     created: date | None
     age: int | None
     patient_id: str | None = None
+    patient_name: str | None = None
 
 
 def parse_note(raw: RawNote) -> Note:
@@ -64,6 +66,7 @@ def parse_note(raw: RawNote) -> Note:
         created=created,
         age=_age(raw.text, birth_date, created),
         patient_id=_field(raw.text, "Patient ID"),
+        patient_name=_field(raw.text, "Name"),
     )
 
 

@@ -24,13 +24,31 @@ _CITATION = re.compile(r"\[([^\[\]]+)\]")
 
 
 def write_notes_answer(
-    client: LLMClient, question: str, hits: Sequence[Hit], notes: dict[str, Note]
+    client: LLMClient,
+    question: str,
+    hits: Sequence[Hit],
+    notes: dict[str, Note],
+    selected_for: str | None = None,
 ) -> str:
-    """The model's answer if its citations and numbers check out, else the excerpts quoted."""
+    """The model's answer if its citations and numbers check out, else the excerpts quoted.
+
+    Args:
+        selected_for: Who code already restricted the notes to (e.g. "the name Jane Doe"), so
+            the model doesn't doubt excerpts that don't repeat the name.
+    """
+    selected = (
+        f"These notes were selected because they match {selected_for}. They may be different "
+        "patients who share it, so answer for each note.\n\n"
+        if selected_for
+        else ""
+    )
     response = client.chat(
         [
             {"role": "system", "content": NOTES_ANSWER_PROMPT},
-            {"role": "user", "content": f"Question: {question}\n\n{_excerpts(hits, notes)}"},
+            {
+                "role": "user",
+                "content": f"Question: {question}\n\n{selected}{_excerpts(hits, notes)}",
+            },
         ]
     )
     text = response.content.strip()
@@ -42,16 +60,20 @@ def write_notes_answer(
 def answer_problems(
     text: str, question: str, hits: Sequence[Hit], notes: dict[str, Note]
 ) -> list[str]:
-    """Why an answer can't be trusted: no citation, an unknown note, or an unsupported number.
+    """Why an answer can't be trusted: no citation, an unknown or skipped note, or an
+    unsupported number.
 
-    Numbers may come from anything the writer was shown: the question, each excerpt and its
-    patient's age.
+    Every note the grader kept must be cited: with several, the model tends to answer for one
+    and drop the others. Numbers may come from anything the writer was shown: the question,
+    each excerpt and its patient's age.
     """
     allowed = {hit.chunk.doc_id for hit in hits}
     cited = set(_CITATION.findall(text))
     problems = []
     if not cited:
         problems.append("no citation")
+    else:
+        problems += [f"skips note {c}" for c in sorted(allowed - cited)]
     problems += [f"cites unknown note {c}" for c in sorted(cited - allowed)]
     source_numbers = numbers_in(question + "\n" + _excerpts(hits, notes))
     answer_numbers = numbers_in(_CITATION.sub("", text))
@@ -69,7 +91,8 @@ def quoted_answer(hits: Sequence[Hit], notes: dict[str, Note]) -> str:
     for doc_id in dict.fromkeys(hit.chunk.doc_id for hit in hits):
         note = notes[doc_id]
         patient_id = f", patient ID {note.patient_id}" if note.patient_id else ""
-        lines.append(f"\n[{doc_id}] {_patient(note)}{patient_id}")
+        name = f", named {note.patient_name}" if note.patient_name else ""
+        lines.append(f"\n[{doc_id}] {_patient(note)}{patient_id}{name}")
         for hit in hits:
             if hit.chunk.doc_id == doc_id:
                 lines.append(f"{hit.chunk.section}:\n{hit.chunk.body}")

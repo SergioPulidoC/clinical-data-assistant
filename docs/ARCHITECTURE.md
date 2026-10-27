@@ -15,7 +15,7 @@ flowchart TD
     C -->|no| F{Builds on the previous<br/>table or prediction answer?<br/>code}
     F -->|yes| FT[Same flow as the previous answer,<br/>merged by code]
     F -->|no| RW[Refers back to earlier messages?<br/>code decides; LLM rewrites]
-    RW --> ID{Names a patient ID?<br/>code}
+    RW --> ID{Names a patient ID<br/>or name? code}
     ID -->|yes| N
     ID -->|no| R[Router<br/>LLM, 4 fixed choices]
     R -->|table| T[Table flow]
@@ -64,8 +64,8 @@ them right:
   "same", "what about") or asks for a chart, and the previous answer was a table or prediction,
   it goes straight back to that flow, and code merges it with the previous query or patient
   (see [Follow-ups](#follow-ups)).
-* **Patient IDs.** Only the notes have patient IDs, so a question naming one (a known ID, or one
-  written after "id" or "patient") goes to the notes flow without asking the router.
+* **Patient IDs and names.** Only the notes have them, so a question naming one (a known ID or
+  name, or an ID written after "id" or "patient") goes to the notes flow without the router.
 
 Any other message that refers back is rewritten into a standalone question by the LLM, which
 only sees the user's earlier messages, not the assistant's answers. This keeps result numbers out
@@ -168,7 +168,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Q[Question] --> NF[Age, sex, patient ID conditions<br/>code reads 'over 60', 'women', 'PAT-789012']
+    Q[Question] --> NF[Age, sex, ID, name conditions<br/>code reads 'over 60', 'women', 'PAT-789012']
     NF --> SE[Search: cosine similarity<br/>top 15 among allowed notes]
     SE --> GR[Grader<br/>LLM: which excerpts answer?<br/>specific patients or general?]
     GR --> D{Relevant excerpts?}
@@ -181,11 +181,12 @@ flowchart TD
 ```
 
 * **Patient conditions are applied by code.** "Diabetic patients over 60" must never be answered
-  from a 45-year-old's note, so code reads the age, sex and patient ID conditions and the search
+  from a 45-year-old's note, so code reads the age, sex, patient ID and name conditions and the search
   only ranks chunks from notes whose patient qualifies.
-* **Patient IDs aren't unique.** They're placeholders, and some are shared by notes about
-  different patients (PAT-789012 by 8). A question about an ID uses every note with it, not just
-  6 excerpts, and code says when several notes share it. IDs stay out of the embedded text: many
+* **Patient IDs and names aren't unique.** They're placeholders shared by notes about different
+  patients (PAT-789012 by 8 notes, "Jane Doe" by 49). A question about one uses up to all 15
+  candidates, not just 6 excerpts, and code says when several notes match and how many the
+  answer uses. IDs stay out of the embedded text: many
   are long random strings that would blur the search for everything else.
 * **Search uses no generative model.** The question is embedded once, with an instruction in
   front ("Given a clinician's question, retrieve sections of clinical notes that answer it"), as
@@ -195,7 +196,7 @@ flowchart TD
   the Medications sections of many patients, because drug lists all look alike. The grader sees
   the 15 excerpts labelled `C1`…`C15` and may only answer with those labels (an `enum` in the
   schema). A broken reply keeps nothing, so nothing unchecked reaches the answer.
-* **The answer is checked by code.** It must cite at least one note, cite only notes it was
+* **The answer is checked by code.** It must cite every note the grader kept, cite only notes it was
   given, and use only numbers found in the excerpts or the question. Otherwise the user gets the
   relevant excerpts quoted, grouped by note.
 * **Three endings, decided by code.** Relevant excerpts give a cited answer. Without them, a
@@ -247,7 +248,7 @@ each model input and how it was handled, and the note excerpts quoted.
 | Table answer | Free text | Every number must be in the result |
 | Fact extraction | Value + phrase per feature | Phrase in the message, number or code in the phrase |
 | Notes grader | Labels + a boolean | Labels limited to those shown; broken reply keeps nothing |
-| Notes answer | Free text with `[note_id]` | Citations present and known, numbers in the excerpts |
+| Notes answer | Free text with `[note_id]` | Every kept note cited, no unknown note, numbers in the excerpts |
 | General answer | Free text | Labelled as general knowledge by code |
 | Other reply | Free text | Restricted by the prompt to greetings and what the assistant can do |
 

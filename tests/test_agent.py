@@ -475,7 +475,7 @@ def test_a_question_naming_a_patient_id_goes_to_the_notes_without_routing(patien
     answer = agent(llm, patients).answer("What was the temperature of patient id PAT-0?")
 
     assert answer.route is Route.DOCUMENTS
-    assert answer.text == "No clinical note has patient ID PAT-0."
+    assert answer.text == "No clinical note matches patient ID PAT-0."
 
 
 def test_a_circular_request_is_refused_before_routing(patients):

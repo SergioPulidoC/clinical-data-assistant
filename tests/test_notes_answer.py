@@ -1,6 +1,7 @@
 import json
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -91,10 +92,16 @@ def graded(relevant: list[str], specific: bool) -> str:
         ("What is patient P-12 taking?", NoteFilter(patient_id="P-12")),
         ("COPD risk for a patient 55 years old", NoteFilter()),  # an age, not an ID
         ("What is the patient ID of the heart attack patient?", NoteFilter()),
+        (
+            "Blood pressure of id PAT-789012 named sarah miller?",
+            NoteFilter(patient_id="PAT-789012", patient_name="Sarah Miller"),
+        ),
+        ("Meds of Erica Jane Smith", NoteFilter(patient_name="Erica Jane Smith")),  # longest
     ],
 )
 def test_patient_conditions_are_read_from_the_question(question, expected):
-    assert note_filter(question, ["PAT-789012", "PAT-45678"]) == expected
+    names = ["Sarah Miller", "Jane Smith", "Erica Jane Smith"]
+    assert note_filter(question, ["PAT-789012", "PAT-45678"], names) == expected
 
 
 def test_patient_ids_match_whatever_their_case():
@@ -142,7 +149,7 @@ def hits_for(collection: NoteCollection, doc_id: str) -> list[Hit]:
     [
         ("Aspirin 81 mg [doc_mi].", None),
         ("Aspirin 81 mg.", "no citation"),
-        ("Aspirin 81 mg [doc_other].", "cites unknown note doc_other"),
+        ("Aspirin 81 mg [doc_mi][doc_other].", "cites unknown note doc_other"),
         ("Aspirin 325 mg [doc_mi].", "number 325 isn't in the excerpts"),
     ],
 )
@@ -207,7 +214,7 @@ def test_a_patient_id_restricts_the_search_to_that_patients_notes():
 
     assert {hit.chunk.doc_id for hit in answer.excerpts} == {"doc_a", "doc_b"}
     assert "doc_c" not in llm.prompts[0]  # never shown to the grader
-    assert answer.text.startswith("2 different notes use patient ID PAT-7")
+    assert answer.text.startswith("2 different notes match patient ID PAT-7")
 
 
 def test_an_id_no_note_has_gets_no_answer_without_searching():
@@ -216,7 +223,22 @@ def test_an_id_no_note_has_gets_no_answer_without_searching():
     )
 
     assert answer.kind == "no_match"
-    assert answer.text.startswith("No clinical note has patient ID PAT-0")
+    assert answer.text.startswith("No clinical note matches patient ID PAT-0")
+
+
+def test_an_id_and_a_name_must_both_match():
+    named = [
+        replace(n, patient_name=name)
+        for n, name in zip(SHARED_ID, ["Ann Lee", "Bea Roe", "Ann Lee"], strict=True)
+    ]
+    llm = ScriptedLLM(graded(["C1"], True), "Aspirin [doc_a].")
+
+    answer = answer_from_notes(
+        llm, WordCountEmbedder(), collection_of(named), "PAT-7 Ann Lee aspirin?"
+    )
+
+    assert {hit.chunk.doc_id for hit in answer.excerpts} == {"doc_a"}
+    assert answer.text == "Aspirin [doc_a]."  # one note: nothing shared to warn about
 
 
 def test_the_patient_line_shown_to_the_writer_backs_its_numbers():
@@ -226,3 +248,12 @@ def test_the_patient_line_shown_to_the_writer_backs_its_numbers():
 
     assert answer_problems(text, "Meds of PAT-9?", hits, shared.notes) == []
     assert "patient ID PAT-9" in quoted_answer(hits, shared.notes)  # the fallback names it
+
+
+def test_an_answer_must_cite_every_note_the_grader_kept():
+    shared = collection_of(SHARED_ID)
+    hits = hits_for(shared, "doc_a") + hits_for(shared, "doc_b")
+
+    problems = answer_problems("Aspirin 81 mg [doc_a].", "Meds?", hits, shared.notes)
+
+    assert problems == ["skips note doc_b"]

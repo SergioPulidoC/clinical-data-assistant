@@ -30,6 +30,10 @@ class NoteCollection:
         """Every patient ID the notes contain."""
         return {note.patient_id for note in self.notes.values() if note.patient_id}
 
+    def patient_names(self) -> set[str]:
+        """Every patient name the notes contain."""
+        return {note.patient_name for note in self.notes.values() if note.patient_name}
+
 
 def load_collection(
     embedder: Embedder,

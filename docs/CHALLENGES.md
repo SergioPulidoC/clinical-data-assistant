@@ -497,30 +497,36 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   diagnosis, or a section that mentions it), and a grader prompt that judges by the patient's
   condition rather than the tests or drugs named; then iterate on dev and run a fresh round 3.
 
-### A question about one patient ID was answered with other patients' notes
+### Questions about one patient ID or name were answered with other patients' notes
 
 - **Problem.** "What was the heart rate of the patient with the id PAT-789012?" returned the
   vitals of 6 notes, 5 of them other patients. The ID is in each note's Patient Information
   section, but a Vitals chunk doesn't contain it, so search found "vitals that look similar" and
-  the grader couldn't tell whose they were. The data adds a twist: IDs are placeholders, and 14
-  of them are shared by notes about different patients (PAT-789012 by 8 notes, ages 31-48).
+  the grader couldn't tell whose they were. Names had the same problem. The data adds a twist:
+  IDs and names are placeholders shared by notes about different patients. PAT-789012 appears in
+  8 notes (ages 31-48), the 150 notes have only 27 distinct names, and "Jane Doe" alone has 49.
 - **First fix, reverted.** Adding the ID to each chunk's context line made the grader and the
   writer see it, but it hurt search for everything else: many IDs are long random strings, and
   "diabetic patients over 60" stopped finding any diabetic note. The brief check caught it.
-- **Fix.** Patient IDs are a condition applied by code, like age and sex. The parser reads each
-  note's ID; a question that contains a known ID (or one written after "id" or "patient") only
-  searches that ID's notes. All of them are used rather than the usual 6 excerpts, so the answer
-  can't miss a note that disagrees. When several notes share the ID, code says so before the
-  answer; an ID no note has gets "No clinical note has patient ID ...". A question naming an ID
-  goes to the notes without the router: only the notes have IDs, and the router had once sent
-  "the temperature of the patient with an id PAT-789012" to general conversation.
+- **Fix.** Patient IDs and names are conditions applied by code, like age and sex. The parser
+  reads each note's ID and name; a question that contains a known ID or name (or an ID written
+  after "id" or "patient") only searches those notes, and an ID and a name together must both
+  match. Up to all 15 candidates are used rather than the usual 6 excerpts. When several notes
+  match, code says so before the answer, and how many of them the answer uses; an ID or name no
+  note has gets "No clinical note matches ...". These questions go to the notes without the
+  router: only the notes have IDs and names, and the router had once sent "the temperature of
+  the patient with an id PAT-789012" to general conversation.
 - **Second mistake, reverted.** Showing each excerpt's patient ID to the writer made it answer
-  "the heart attack patient" from one of the three heart attack notes. The writer doesn't need
-  IDs (an ID question's excerpts all share it, and code states it), so only the code-written
-  quoted fallback shows them. The number check now reads exactly what the writer was shown.
-- **Evidence.** PAT-789012 uses all 8 notes and reports both heart-rate readings (72 and 78
-  bpm); PAT-45678 gives doc 40's 78 bpm; an unknown ID gets the no-match reply. The brief check
-  still passes, with all three heart attack patients answered.
+  "the heart attack patient" from one of the three heart attack notes. Only the code-written
+  quoted fallback shows IDs and names; the writer is told in one line that the notes were
+  selected for that ID or name and may be different patients.
+- **The writer still dropped notes.** With 8 notes, it answered for 2 and left out the two that
+  disagreed (78 bpm against 72). Code now requires an answer to cite every note the grader kept;
+  otherwise the excerpts are quoted. The number check reads exactly what the writer was shown.
+- **Evidence.** PAT-789012 covers all 8 notes and both heart-rate readings; adding "named Sarah
+  Miller" narrows it to the 3 right notes; "Jane Doe" answers each of the notes used and says
+  how many of the 49 that is; an unknown ID gets the no-match reply. The brief check still
+  passes, with all three heart attack patients answered.
 
 ## 7. The web app
 
