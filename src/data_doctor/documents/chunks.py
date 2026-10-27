@@ -88,7 +88,11 @@ def note_diagnoses(note: Note) -> list[tuple[str, str]]:
 
 
 def note_context(note: Note) -> str:
-    """The note's type and its diagnoses (ICD-10 lines found anywhere in the note)."""
+    """The note's type and its diagnoses (ICD-10 lines found anywhere in the note).
+
+    Patient IDs are left out: many are long random strings that would dilute the meaning that
+    search relies on. Questions about an ID are filtered by code instead.
+    """
     diagnoses = [f"{code} {description}" for code, description in note_diagnoses(note)]
     label = note.doc_type.capitalize()
     if diagnoses:

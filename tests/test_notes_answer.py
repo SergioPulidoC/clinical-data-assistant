@@ -41,8 +41,15 @@ class ScriptedLLM(LLMClient):
         return ChatResponse(content=self.replies.pop(0))
 
 
-def note(doc_id: str, age: int, sections: dict[str, str], sex: str = "Female") -> Note:
-    return Note(doc_id, "t", "discharge summary", sections, sex, date(1980, 1, 1), None, age)
+def note(
+    doc_id: str,
+    age: int,
+    sections: dict[str, str],
+    sex: str = "Female",
+    patient_id: str | None = None,
+) -> Note:
+    birth = date(1980, 1, 1)
+    return Note(doc_id, "t", "discharge summary", sections, sex, birth, None, age, patient_id)
 
 
 NOTES = [
@@ -52,11 +59,15 @@ NOTES = [
 ]
 
 
+def collection_of(notes: list[Note]) -> NoteCollection:
+    chunks = build_chunks(notes)
+    index = VectorIndex.build(chunks, WordCountEmbedder(), "fake")
+    return NoteCollection({n.doc_id: n for n in notes}, chunks, index)
+
+
 @pytest.fixture
 def collection() -> NoteCollection:
-    chunks = build_chunks(NOTES)
-    index = VectorIndex.build(chunks, WordCountEmbedder(), "fake")
-    return NoteCollection({n.doc_id: n for n in NOTES}, chunks, index)
+    return collection_of(NOTES)
 
 
 def graded(relevant: list[str], specific: bool) -> str:
@@ -75,10 +86,20 @@ def graded(relevant: list[str], specific: bool) -> str:
         ("patients younger than 35", NoteFilter(max_age=34)),
         ("diabetic for more than 5 years", NoteFilter()),  # a duration, not an age
         ("What meds was she taking?", NoteFilter()),  # a pronoun, not a filter
+        ("Heart rate of the patient with the id PAT-000?", NoteFilter(patient_id="PAT-000")),
+        ("Vitals for pat-789012", NoteFilter(patient_id="PAT-789012")),  # a known ID
+        ("What is patient P-12 taking?", NoteFilter(patient_id="P-12")),
+        ("What is the patient ID of the heart attack patient?", NoteFilter()),
     ],
 )
 def test_patient_conditions_are_read_from_the_question(question, expected):
-    assert note_filter(question) == expected
+    assert note_filter(question, ["PAT-789012", "PAT-45678"]) == expected
+
+
+def test_patient_ids_match_whatever_their_case():
+    assert NoteFilter(patient_id="pat-1").matches(note("d", 40, {}, patient_id="PAT-1"))
+    assert not NoteFilter(patient_id="PAT-1").matches(note("d", 40, {}, patient_id="PAT-12"))
+    assert not NoteFilter(patient_id="PAT-1").matches(note("d", 40, {}))
 
 
 def test_notes_without_a_known_age_never_match_an_age_condition():
@@ -125,7 +146,8 @@ def hits_for(collection: NoteCollection, doc_id: str) -> list[Hit]:
     ],
 )
 def test_answers_need_real_citations_and_numbers(collection, text, problem):
-    problems = answer_problems(text, "What meds?", hits_for(collection, "doc_mi"))
+    hits = hits_for(collection, "doc_mi")
+    problems = answer_problems(text, "What meds?", hits, collection.notes)
 
     assert problems == ([] if problem is None else [problem])
 
@@ -168,3 +190,37 @@ def test_an_age_condition_nobody_meets_says_who_does_match(collection):
     assert answer.kind == "no_match"
     assert "No clinical note matches patients aged 61 or older" in answer.text
     assert "aged 45" in answer.text
+
+
+SHARED_ID = [
+    note("doc_a", 36, {"Medications": "aspirin 81 mg"}, patient_id="PAT-7"),
+    note("doc_b", 48, {"Medications": "metformin 500 mg"}, patient_id="PAT-7"),
+    note("doc_c", 52, {"Medications": "aspirin 81 mg"}, patient_id="PAT-9"),
+]
+
+
+def test_a_patient_id_restricts_the_search_to_that_patients_notes():
+    llm = ScriptedLLM(graded(["C1", "C2"], True), "Aspirin [doc_a]. Metformin [doc_b].")
+
+    answer = answer_from_notes(llm, WordCountEmbedder(), collection_of(SHARED_ID), "PAT-7 meds?")
+
+    assert {hit.chunk.doc_id for hit in answer.excerpts} == {"doc_a", "doc_b"}
+    assert "doc_c" not in llm.prompts[0]  # never shown to the grader
+    assert answer.text.startswith("2 different notes use patient ID PAT-7")
+
+
+def test_an_id_no_note_has_gets_no_answer_without_searching():
+    answer = answer_from_notes(
+        ScriptedLLM(), WordCountEmbedder(), collection_of(SHARED_ID), "meds of patient id PAT-0?"
+    )
+
+    assert answer.kind == "no_match"
+    assert answer.text.startswith("No clinical note has patient ID PAT-0")
+
+
+def test_the_patient_line_shown_to_the_writer_backs_its_numbers():
+    shared = collection_of(SHARED_ID)
+    hits = hits_for(shared, "doc_c")
+    text = "The 52-year-old patient PAT-9 takes aspirin 81 mg [doc_c]."
+
+    assert answer_problems(text, "Meds?", hits, shared.notes) == []

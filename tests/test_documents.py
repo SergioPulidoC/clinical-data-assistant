@@ -15,6 +15,7 @@ NOTE = """# Discharge Summary - abc-123
 *   **Name:** Sarah Johnson
 *   **Date of Birth:** March 15, 1985
 *   **Gender:** Female
+*   **Patient ID:** PAT-789012
 
 ---
 
@@ -73,6 +74,7 @@ def test_metadata_is_read_from_the_text():
     assert note.birth_date == date(1985, 3, 15)
     assert note.created == date(2024, 7, 29)
     assert note.age == 39
+    assert note.patient_id == "PAT-789012"
 
 
 @pytest.mark.parametrize(

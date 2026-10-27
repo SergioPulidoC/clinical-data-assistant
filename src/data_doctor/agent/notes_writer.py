@@ -34,20 +34,26 @@ def write_notes_answer(
         ]
     )
     text = response.content.strip()
-    if text and not answer_problems(text, question, hits):
+    if text and not answer_problems(text, question, hits, notes):
         return text
     return quoted_answer(hits, notes)
 
 
-def answer_problems(text: str, question: str, hits: Sequence[Hit]) -> list[str]:
-    """Why an answer can't be trusted: no citation, an unknown note, or an unsupported number."""
+def answer_problems(
+    text: str, question: str, hits: Sequence[Hit], notes: dict[str, Note]
+) -> list[str]:
+    """Why an answer can't be trusted: no citation, an unknown note, or an unsupported number.
+
+    Numbers may come from anything the writer was shown: the question, each excerpt and its
+    patient line (age, patient ID).
+    """
     allowed = {hit.chunk.doc_id for hit in hits}
     cited = set(_CITATION.findall(text))
     problems = []
     if not cited:
         problems.append("no citation")
     problems += [f"cites unknown note {c}" for c in sorted(cited - allowed)]
-    source_numbers = numbers_in(question + "\n" + "\n".join(hit.chunk.body for hit in hits))
+    source_numbers = numbers_in(question + "\n" + _excerpts(hits, notes))
     answer_numbers = numbers_in(_CITATION.sub("", text))
     problems += [
         f"number {n:g} isn't in the excerpts"
@@ -90,4 +96,5 @@ def _excerpts(hits: Sequence[Hit], notes: dict[str, Note]) -> str:
 def _patient(note: Note) -> str:
     sex = note.sex.lower() if note.sex else "patient of unknown sex"
     age = f"{note.age} years old" if note.age is not None else "age unknown"
-    return f"{sex}, {age}"
+    patient_id = f", patient ID {note.patient_id}" if note.patient_id else ""
+    return f"{sex}, {age}{patient_id}"

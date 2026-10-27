@@ -21,6 +21,11 @@ GENERAL_KNOWLEDGE_LABEL = (
     "The clinical notes don't cover this, so this answer comes from general medical "
     "knowledge, not from the documents:"
 )
+# Some notes about different patients (different ages, sexes and conditions) share an ID.
+SHARED_ID_NOTE = (
+    "{count} different notes use patient ID {id}, and they may describe different patients, "
+    "so each note is answered separately.\n\n"
+)
 
 
 @dataclass(frozen=True)
@@ -41,12 +46,19 @@ def answer_from_notes(
     client: LLMClient, embedder: Embedder, collection: NoteCollection, question: str
 ) -> NotesAnswer:
     """Answer from the notes, or explain honestly why they can't answer."""
-    conditions = note_filter(question)
+    patient_ids = {n.patient_id for n in collection.notes.values() if n.patient_id}
+    conditions = note_filter(question, patient_ids)
     allowed = None if conditions.is_empty() else conditions.doc_ids(collection.notes.values())
-    relevant, specific = _relevant(client, embedder, collection, question, allowed)
+    # Every note with the asked-for ID is used, so the answer can't miss one that disagrees.
+    limit = CANDIDATES if conditions.patient_id else MAX_EXCERPTS
+    relevant, specific = _relevant(client, embedder, collection, question, allowed, limit)
     if relevant:
         text = write_notes_answer(client, question, relevant, collection.notes)
+        if conditions.patient_id and allowed and len(allowed) > 1:
+            text = SHARED_ID_NOTE.format(count=len(allowed), id=conditions.patient_id) + text
         return NotesAnswer(text, "notes", tuple(relevant))
+    if conditions.patient_id:
+        return NotesAnswer(_no_id_match(conditions.patient_id, allowed), "no_match", ())
     if specific or not conditions.is_empty():
         text = _no_match(client, embedder, collection, question, conditions)
         return NotesAnswer(text, "no_match", ())
@@ -60,13 +72,25 @@ def _relevant(
     collection: NoteCollection,
     question: str,
     allowed: set[str] | None,
+    limit: int = MAX_EXCERPTS,
 ) -> tuple[list[Hit], bool]:
-    """The excerpts the grader keeps, and whether the question is about specific patients."""
+    """The excerpts the grader keeps (at most `limit`), and whether the question is about
+    specific patients."""
     if allowed is not None and not allowed:
         return [], True
     hits = collection.index.search(question, embedder, k=CANDIDATES, doc_ids=allowed)
     grading = grade(client, question, hits)
-    return grading.relevant[:MAX_EXCERPTS], grading.about_specific_patients
+    return grading.relevant[:limit], grading.about_specific_patients
+
+
+def _no_id_match(patient_id: str, allowed: set[str] | None) -> str:
+    """Why notes can't answer a question about one patient ID."""
+    if not allowed:
+        return f"No clinical note has patient ID {patient_id}."
+    return (
+        f"The {len(allowed)} note(s) with patient ID {patient_id} don't contain information "
+        "that answers this question."
+    )
 
 
 def _no_match(

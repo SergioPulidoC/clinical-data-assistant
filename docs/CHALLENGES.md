@@ -497,6 +497,26 @@ evidence that the fix worked. Grouped by build step and updated as the project g
   diagnosis, or a section that mentions it), and a grader prompt that judges by the patient's
   condition rather than the tests or drugs named; then iterate on dev and run a fresh round 3.
 
+### A question about one patient ID was answered with other patients' notes
+
+- **Problem.** "What was the heart rate of the patient with the id PAT-789012?" returned the
+  vitals of 6 notes, 5 of them other patients. The ID is in each note's Patient Information
+  section, but a Vitals chunk doesn't contain it, so search found "vitals that look similar" and
+  the grader couldn't tell whose they were. The data adds a twist: IDs are placeholders, and 14
+  of them are shared by notes about different patients (PAT-789012 by 8 notes, ages 31-48).
+- **First fix, reverted.** Adding the ID to each chunk's context line made the grader and the
+  writer see it, but it hurt search for everything else: many IDs are long random strings, and
+  "diabetic patients over 60" stopped finding any diabetic note. The brief check caught it.
+- **Fix.** Patient IDs are a condition applied by code, like age and sex. The parser reads each
+  note's ID; a question that contains a known ID (or one written after "id" or "patient") only
+  searches that ID's notes. All of them are used rather than the usual 6 excerpts, so the answer
+  can't miss a note that disagrees. When several notes share the ID, code says so before the
+  answer; an ID no note has gets "No clinical note has patient ID ...". The writer sees each
+  excerpt's patient ID, and the number check now reads exactly what the writer was shown.
+- **Evidence.** PAT-789012 cites all 8 notes and reports both readings (72 and 78 bpm);
+  PAT-45678 gives doc 40's 78 bpm; an unknown ID gets the no-match reply. The brief check still
+  passes, with the same answers as before.
+
 ## 7. The web app
 
 ### "Same for males" and "give me a graph" lost the previous question
@@ -565,3 +585,20 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Evidence.** Round 2 (fresh slot values, run once): 22/22, all three circular questions get
   the refusal. Small slot pools meant 9 of its 22 messages repeat round 1, including this one;
   no prompt changed between rounds, and the fix is a code rule with unit tests.
+
+### The same router call gave different answers on different runs
+
+- **Problem.** While checking an unrelated fix, "What are the symptoms of seasonal allergies?"
+  was routed to general conversation, which declined to answer. Three direct router calls in a
+  row chose the same wrong route, and a rerun of the routing test set scored 34/35 (it passed
+  35/35 when first run). Minutes later, the brief check routed it correctly again.
+- **Cause.** Not our code: the router's prompt hasn't changed since it passed. Temperature 0 and
+  a fixed seed make replies repeatable only as far as the runtime allows; GPU arithmetic and
+  Ollama's prompt caching can still change a borderline choice. Ollama had also auto-updated
+  (0.40.10 to 0.40.11) since the test was first run.
+- **What we did.** Recorded it rather than tuning the prompt on a spent test set. The reported
+  routing result stays the original run; a borderline general-knowledge question is the case to
+  watch.
+- **With another week.** Measure run-to-run spread by repeating every eval several times, pin
+  the Ollama version, and make the router's general-knowledge rule harder to miss (on the dev
+  set, then a fresh test).

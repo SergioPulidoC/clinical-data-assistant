@@ -152,5 +152,11 @@ def test_two_line_code_and_description_diagnoses_are_found():
     )
 
 
+def test_patient_ids_stay_out_of_the_embedded_context():
+    with_id = Note(**{**note("d", {"Dx": "E55.9: Vit D low"}).__dict__, "patient_id": "PAT-1234"})
+
+    assert note_context(with_id) == "Discharge summary · Diagnoses: E55.9 Vit D low"
+
+
 def test_vitamin_b12_results_are_not_diagnoses():
     assert note_diagnoses(note("d", {"Lab Results": "**B12:** Normal."})) == []
