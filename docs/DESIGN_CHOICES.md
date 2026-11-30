@@ -1,6 +1,6 @@
 # Design choices
 
-Every major decision in Data Doctor, what else I considered, and why I chose what I did. The
+Every major decision in Clinical Data Assistant, what else I considered, and why I chose what I did. The
 numbers come from [EVALUATION.md](EVALUATION.md) and [INSIGHTS.md](INSIGHTS.md); how each choice
 was reached, mistakes included, is in [CHALLENGES.md](CHALLENGES.md).
 
@@ -19,7 +19,7 @@ then the tool for that source runs, then code checks the answer.
   stop). More flexible, but every extra step is a chance to call the wrong tool or loop, and a
   failure is hard to trace.
 - *A framework such as LangChain or LangGraph.* Useful for larger graphs, but here it would add a
-  dependency and hide the steps the interview is about.
+  dependency and hide the steps this project sets out to show.
 
 **Why.** Every question in the brief needs exactly one source, so one routing decision is enough.
 A fixed flow makes every step visible, testable with a fake LLM (the 298 unit tests need no
@@ -191,7 +191,7 @@ hundreds of thousands to millions of vectors (approximate search), constant upda
 users sharing one index. None applies here: the notes are fixed, the app reads only, and
 checking every vector is both fast and exact.
 
-**Why.** No extra service or dependency for the reviewer to install, and the search is about
+**Why.** No extra service or dependency to install, and the search is about
 ten lines that can be explained and tested line by line. Filters (age, sex, patient ID, name)
 are applied by code as a set of allowed notes. The index sits behind a `VectorIndex` interface,
 so moving to OpenSearch Serverless or a Bedrock Knowledge Base doesn't touch the agent

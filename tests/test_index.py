@@ -5,16 +5,16 @@ from datetime import date
 import numpy as np
 import pytest
 
-from data_doctor.documents.chunks import (
+from clinical_data_assistant.documents.chunks import (
     Chunk,
     base_section,
     build_chunks,
     note_context,
     note_diagnoses,
 )
-from data_doctor.documents.index import VectorIndex
-from data_doctor.documents.parsing import Note
-from data_doctor.llm.base import Embedder
+from clinical_data_assistant.documents.index import VectorIndex
+from clinical_data_assistant.documents.parsing import Note
+from clinical_data_assistant.llm.base import Embedder
 
 VOCABULARY = ["heart", "attack", "aspirin", "allergies", "pollen", "diabetes", "metformin"]
 

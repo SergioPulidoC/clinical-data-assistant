@@ -1,6 +1,6 @@
 # Evaluation
 
-The two prediction models are tested on held-out patients, every decision Data Doctor hands to a
+The two prediction models are tested on held-out patients, every decision Clinical Data Assistant hands to a
 language model has its own eval, and so does the agent as a whole. This page lists them, the bar each one had to clear, and what happened, failures included.
 How each problem was found and fixed is in [CHALLENGES.md](CHALLENGES.md).
 
@@ -126,7 +126,7 @@ requests before routing, the eval's rule was tightened, and round 2 passed 22/22
 
 ### Brief, end to end and stability
 
-`python -m data_doctor.evals.brief_check` runs the 9 brief questions and a two-turn follow-up
+`python -m clinical_data_assistant.evals.brief_check` runs the 9 brief questions and a two-turn follow-up
 through the full agent. Over 3 runs, the routes, numbers and cited notes were identical; the only
 difference was one word in one sentence ("10,000" vs "10,000 patients"). The heart attack answer
 lists all 14 medications of the 3 matching notes, each checked against the source; seasonal
@@ -170,14 +170,14 @@ reproducibility, not the agent changes; the follow-up and safety evals cover tho
 ## Rerunning
 
 ```
-python -m data_doctor.models.train                # trains both models, prints the held-out results
-python -m data_doctor.evals.extraction            # model comparison
-python -m data_doctor.evals.routing test
-python -m data_doctor.evals.query test
-python -m data_doctor.evals.grader_eval test
-python -m data_doctor.evals.followup
-python -m data_doctor.evals.safety evals/safety_cases_r2.json
-python -m data_doctor.evals.brief_check
+python -m clinical_data_assistant.models.train                # trains both models, prints the held-out results
+python -m clinical_data_assistant.evals.extraction            # model comparison
+python -m clinical_data_assistant.evals.routing test
+python -m clinical_data_assistant.evals.query test
+python -m clinical_data_assistant.evals.grader_eval test
+python -m clinical_data_assistant.evals.followup
+python -m clinical_data_assistant.evals.safety evals/safety_cases_r2.json
+python -m clinical_data_assistant.evals.brief_check
 ```
 
 Each needs Ollama running with the models pulled; results are written to `artifacts/evals/`.

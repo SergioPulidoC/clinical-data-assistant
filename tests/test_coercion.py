@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from data_doctor.data.coercion import PatientDataError, coerce_to_schema
+from clinical_data_assistant.data.coercion import PatientDataError, coerce_to_schema
 
 
 def test_only_present_columns_are_converted():

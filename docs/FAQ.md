@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-Short answers to the questions I expect most about Data Doctor. Each one links to the document
+Short answers to the questions I expect most about Clinical Data Assistant. Each one links to the document
 with the full detail.
 
 ## The big picture
@@ -138,7 +138,7 @@ class, so it can be swapped for one later without touching the agent.
 ### 11. Why a local model, and how did you choose qwen3:14b?
 
 - **Privacy:** patient data never leaves the machine.
-- **No cost or API keys**, which also makes the project easy to run for a reviewer.
+- **No cost or API keys**, which also makes the project easy for anyone to run.
 - **It's enough:** the LLM's tasks are short and constrained by schemas, so a 14B model on a
   16 GB GPU handles them. Both models together take under 10 GB.
 

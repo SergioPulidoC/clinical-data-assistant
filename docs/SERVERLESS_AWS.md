@@ -1,6 +1,6 @@
 # Serverless AWS design
 
-How Data Doctor would run on AWS. This is a design, not a deployment: the POC runs locally, but it
+How Clinical Data Assistant would run on AWS. This is a design, not a deployment: the POC runs locally, but it
 was built so that each local part can be swapped for a managed service without changing the
 agent. The reasons behind the local choices are in [DESIGN_CHOICES.md](DESIGN_CHOICES.md).
 

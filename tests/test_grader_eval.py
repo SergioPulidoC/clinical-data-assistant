@@ -3,12 +3,12 @@ from datetime import date
 import numpy as np
 import pytest
 
-from data_doctor.documents.chunks import build_chunks
-from data_doctor.documents.collection import NoteCollection
-from data_doctor.documents.index import VectorIndex
-from data_doctor.documents.parsing import Note
-from data_doctor.evals.grader_eval import GraderCaseResult, evaluate, score_case
-from data_doctor.evals.grader_truth import condition_notes, truth_chunks
+from clinical_data_assistant.documents.chunks import build_chunks
+from clinical_data_assistant.documents.collection import NoteCollection
+from clinical_data_assistant.documents.index import VectorIndex
+from clinical_data_assistant.documents.parsing import Note
+from clinical_data_assistant.evals.grader_eval import GraderCaseResult, evaluate, score_case
+from clinical_data_assistant.evals.grader_truth import condition_notes, truth_chunks
 
 
 def note(doc_id: str, diagnosis: str) -> Note:

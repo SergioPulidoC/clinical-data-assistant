@@ -1,6 +1,6 @@
-from data_doctor.agent.agent import AgentAnswer
-from data_doctor.agent.router import Route
-from data_doctor.agent.session import ChatSession
+from clinical_data_assistant.agent.agent import AgentAnswer
+from clinical_data_assistant.agent.router import Route
+from clinical_data_assistant.agent.session import ChatSession
 
 
 class RecordingAgent:

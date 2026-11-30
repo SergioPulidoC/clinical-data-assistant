@@ -1,6 +1,6 @@
 # Challenges and how we solved them
 
-Problems we hit while building Data Doctor, how we noticed each one, what we changed, and the
+Problems we hit while building Clinical Data Assistant, how we noticed each one, what we changed, and the
 evidence that the fix worked. Grouped by build step and updated as the project grows.
 
 ## 1. Loading the data
@@ -382,7 +382,7 @@ evidence that the fix worked. Grouped by build step and updated as the project g
 - **Fix.** The list of code columns now lives in one place (`data/schema.py`) and is used by both
   the query planner and the evidence check, so a diagnosis code must appear in the user's words
   everywhere. Code also detects a target's value stated in the question ("COPD B", "ALT is
-  31.5"): if it's the value being asked for, Data Doctor explains there's nothing to predict;
+  31.5"): if it's the value being asked for, Clinical Data Assistant explains there's nothing to predict;
   if it's the other target, the prediction goes ahead with a note that it was ignored.
 
 ## 6. Searching the clinical notes

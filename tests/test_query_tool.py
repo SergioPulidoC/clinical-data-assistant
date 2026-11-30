@@ -4,7 +4,7 @@ from collections.abc import Sequence
 import pandas as pd
 import pytest
 
-from data_doctor.agent.query_planner import (
+from clinical_data_assistant.agent.query_planner import (
     UnknownValueError,
     asks_for_chart,
     check_literal_values,
@@ -12,10 +12,10 @@ from data_doctor.agent.query_planner import (
     plan_query,
     system_prompt,
 )
-from data_doctor.data.coercion import coerce_to_schema
-from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
-from data_doctor.tools.query_engine import run_query
-from data_doctor.tools.query_spec import (
+from clinical_data_assistant.data.coercion import coerce_to_schema
+from clinical_data_assistant.llm.base import ChatResponse, JsonSchema, LLMClient, Message
+from clinical_data_assistant.tools.query_engine import run_query
+from clinical_data_assistant.tools.query_spec import (
     Filter,
     Grouping,
     QuerySpec,
@@ -24,7 +24,7 @@ from data_doctor.tools.query_spec import (
     parse_spec,
     ranges_to_bins,
 )
-from data_doctor.tools.table_schema import patient_table_schema
+from clinical_data_assistant.tools.table_schema import patient_table_schema
 
 TABLE = patient_table_schema()
 

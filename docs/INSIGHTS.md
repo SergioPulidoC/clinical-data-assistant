@@ -1,6 +1,6 @@
 # Data insights
 
-What the two data sources say, and what it means for Data Doctor. All numbers come from
+What the two data sources say, and what it means for Clinical Data Assistant. All numbers come from
 [`notebooks/01_eda.ipynb`](../notebooks/01_eda.ipynb) (the patient table) and
 [`notebooks/02_documents_eda.ipynb`](../notebooks/02_documents_eda.ipynb) (the clinical notes),
 which reproduce every figure and table here.
@@ -161,7 +161,7 @@ document date and the resulting age) is read by code from the text, with no LLM 
 | Names | none (IDs only) | 27 names for 150 notes, mostly placeholders (Jane Doe ×49) |
 
 The notes look generated from templates and can't be linked to the table; the brief's instructions
-confirm the two sources hold different patients. Data Doctor treats them as separate sources and
+confirm the two sources hold different patients. Clinical Data Assistant treats them as separate sources and
 never joins them.
 
 ### What the notes can answer from the brief

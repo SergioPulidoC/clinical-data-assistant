@@ -3,16 +3,27 @@ import random
 import pandas as pd
 import pytest
 
-from data_doctor.evals.query import QueryCaseResult, answers_match, evaluate, results_match
-from data_doctor.evals.query_generation import (
+from clinical_data_assistant.evals.query import (
+    QueryCaseResult,
+    answers_match,
+    evaluate,
+    results_match,
+)
+from clinical_data_assistant.evals.query_generation import (
     describe_request,
     sample_spec,
     spec_to_dict,
     validate_question,
 )
-from data_doctor.tools.query_engine import QueryResult
-from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec, parse_spec, validate_spec
-from data_doctor.tools.table_schema import patient_table_schema
+from clinical_data_assistant.tools.query_engine import QueryResult
+from clinical_data_assistant.tools.query_spec import (
+    Filter,
+    Grouping,
+    QuerySpec,
+    parse_spec,
+    validate_spec,
+)
+from clinical_data_assistant.tools.table_schema import patient_table_schema
 
 TABLE = patient_table_schema()
 

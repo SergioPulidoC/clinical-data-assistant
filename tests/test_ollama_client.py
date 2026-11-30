@@ -1,7 +1,11 @@
 from types import SimpleNamespace
 
-from data_doctor.config import SEED
-from data_doctor.llm.ollama_client import OllamaClient, OllamaEmbedder, default_think_setting
+from clinical_data_assistant.config import SEED
+from clinical_data_assistant.llm.ollama_client import (
+    OllamaClient,
+    OllamaEmbedder,
+    default_think_setting,
+)
 
 
 class FakeOllama:

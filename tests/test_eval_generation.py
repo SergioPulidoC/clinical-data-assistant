@@ -2,9 +2,9 @@ import random
 
 import pytest
 
-from data_doctor.data.schema import FEATURES
-from data_doctor.evals import generation
-from data_doctor.evals.extraction_generation import (
+from clinical_data_assistant.data.schema import FEATURES
+from clinical_data_assistant.evals import generation
+from clinical_data_assistant.evals.extraction_generation import (
     FACT_TEXT,
     HELD_OUT_PHRASES,
     TRAPS,
@@ -13,9 +13,9 @@ from data_doctor.evals.extraction_generation import (
     sample_value,
     validate_question,
 )
-from data_doctor.evals.generation import held_out_violations
-from data_doctor.evals.review import ReviewIncompleteError, finalize, split_dev_test
-from data_doctor.llm.base import ChatResponse
+from clinical_data_assistant.evals.generation import held_out_violations
+from clinical_data_assistant.evals.review import ReviewIncompleteError, finalize, split_dev_test
+from clinical_data_assistant.llm.base import ChatResponse
 
 
 def test_held_out_phrases_come_from_the_prompt_guide():

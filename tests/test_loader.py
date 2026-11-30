@@ -3,9 +3,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from data_doctor.config import PATIENT_CSV
-from data_doctor.data.loader import PatientDataError, load_patients
-from data_doctor.data.schema import ALT_TARGET, COLUMNS, COPD_TARGET
+from clinical_data_assistant.config import PATIENT_CSV
+from clinical_data_assistant.data.loader import PatientDataError, load_patients
+from clinical_data_assistant.data.schema import ALT_TARGET, COLUMNS, COPD_TARGET
 
 VALID_ROWS: list[dict[str, str]] = [
     {

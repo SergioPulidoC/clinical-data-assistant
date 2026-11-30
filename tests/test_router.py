@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from data_doctor.agent.router import (
+from clinical_data_assistant.agent.router import (
     HEALTH_CHECK_SCHEMA,
     ROUTE_SCHEMA,
     Route,
@@ -11,8 +11,8 @@ from data_doctor.agent.router import (
     route_question,
     system_prompt,
 )
-from data_doctor.evals.routing import RoutingResult, confusion_table, evaluate
-from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
+from clinical_data_assistant.evals.routing import RoutingResult, confusion_table, evaluate
+from clinical_data_assistant.llm.base import ChatResponse, JsonSchema, LLMClient, Message
 
 
 class FakeLLM(LLMClient):

@@ -2,10 +2,10 @@ import random
 
 import pytest
 
-from data_doctor.agent.conversation import refers_back
-from data_doctor.agent.query_planner import asks_for_chart
-from data_doctor.evals.followup import FollowUpCaseResult, evaluate
-from data_doctor.evals.followup_generation import (
+from clinical_data_assistant.agent.conversation import refers_back
+from clinical_data_assistant.agent.query_planner import asks_for_chart
+from clinical_data_assistant.evals.followup import FollowUpCaseResult, evaluate
+from clinical_data_assistant.evals.followup_generation import (
     chart_case,
     generate_cases,
     prediction_case,

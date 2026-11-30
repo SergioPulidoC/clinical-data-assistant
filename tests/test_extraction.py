@@ -3,14 +3,14 @@ from collections.abc import Sequence
 
 import pytest
 
-from data_doctor.agent.extraction import (
+from clinical_data_assistant.agent.extraction import (
     ExtractionError,
     extract_features,
     extraction_schema,
     system_prompt,
 )
-from data_doctor.data.schema import FEATURES
-from data_doctor.llm.base import ChatResponse, JsonSchema, LLMClient, Message
+from clinical_data_assistant.data.schema import FEATURES
+from clinical_data_assistant.llm.base import ChatResponse, JsonSchema, LLMClient, Message
 
 
 class FakeLLM(LLMClient):

@@ -1,7 +1,12 @@
 import pytest
 
-from data_doctor.data.schema import FEATURES
-from data_doctor.evals.extraction import CaseResult, count_matches, load_cases, summarize
+from clinical_data_assistant.data.schema import FEATURES
+from clinical_data_assistant.evals.extraction import (
+    CaseResult,
+    count_matches,
+    load_cases,
+    summarize,
+)
 
 
 def result(expected: dict, predicted: dict, seconds: float = 1.0, error: str | None = None):

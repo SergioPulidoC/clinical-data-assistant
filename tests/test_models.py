@@ -1,12 +1,12 @@
 import pytest
 
-from data_doctor.config import PATIENT_CSV
-from data_doctor.data.coercion import PatientDataError
-from data_doctor.data.loader import load_patients
-from data_doctor.models.bundle import ModelBundle
-from data_doctor.models.predictor import Predictor, UnknownFeatureError
-from data_doctor.models.store import LocalModelStore
-from data_doctor.models.training import train_models
+from clinical_data_assistant.config import PATIENT_CSV
+from clinical_data_assistant.data.coercion import PatientDataError
+from clinical_data_assistant.data.loader import load_patients
+from clinical_data_assistant.models.bundle import ModelBundle
+from clinical_data_assistant.models.predictor import Predictor, UnknownFeatureError
+from clinical_data_assistant.models.store import LocalModelStore
+from clinical_data_assistant.models.training import train_models
 
 pytestmark = pytest.mark.skipif(not PATIENT_CSV.exists(), reason="raw patient data not available")
 
@@ -95,5 +95,5 @@ def test_bundle_survives_a_save_and_load(bundle, tmp_path):
 
 
 def test_loading_before_training_explains_what_to_run(tmp_path):
-    with pytest.raises(FileNotFoundError, match="data_doctor.models.train"):
+    with pytest.raises(FileNotFoundError, match="clinical_data_assistant.models.train"):
         LocalModelStore(tmp_path / "missing.pkl").load()

@@ -5,7 +5,7 @@ from sklearn.dummy import DummyRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import KFold
 
-from data_doctor.analysis.relevance import (
+from clinical_data_assistant.analysis.relevance import (
     ModelSpec,
     compare_models,
     mutual_information,

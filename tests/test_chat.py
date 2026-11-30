@@ -1,9 +1,9 @@
 import pandas as pd
 
-from data_doctor.agent.agent import AgentAnswer
-from data_doctor.agent.router import Route
-from data_doctor.chat import format_answer
-from data_doctor.tools.query_engine import QueryResult
+from clinical_data_assistant.agent.agent import AgentAnswer
+from clinical_data_assistant.agent.router import Route
+from clinical_data_assistant.chat import format_answer
+from clinical_data_assistant.tools.query_engine import QueryResult
 
 
 def table_answer(table: pd.DataFrame, question: str, chart: bool = False) -> AgentAnswer:

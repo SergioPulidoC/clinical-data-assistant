@@ -6,15 +6,19 @@ from datetime import date
 
 import pytest
 
-from data_doctor.agent.grader import grade
-from data_doctor.agent.note_filters import NoteFilter, note_filter
-from data_doctor.agent.notes_answer import GENERAL_KNOWLEDGE_LABEL, answer_from_notes, take_turns
-from data_doctor.agent.notes_writer import answer_problems, quoted_answer
-from data_doctor.documents.chunks import build_chunks
-from data_doctor.documents.collection import NoteCollection
-from data_doctor.documents.index import Hit, VectorIndex
-from data_doctor.documents.parsing import Note
-from data_doctor.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
+from clinical_data_assistant.agent.grader import grade
+from clinical_data_assistant.agent.note_filters import NoteFilter, note_filter
+from clinical_data_assistant.agent.notes_answer import (
+    GENERAL_KNOWLEDGE_LABEL,
+    answer_from_notes,
+    take_turns,
+)
+from clinical_data_assistant.agent.notes_writer import answer_problems, quoted_answer
+from clinical_data_assistant.documents.chunks import build_chunks
+from clinical_data_assistant.documents.collection import NoteCollection
+from clinical_data_assistant.documents.index import Hit, VectorIndex
+from clinical_data_assistant.documents.parsing import Note
+from clinical_data_assistant.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
 
 VOCABULARY = ["heart", "attack", "aspirin", "allergies", "diabetes", "metformin", "symptoms"]
 

@@ -1,6 +1,6 @@
 # Architecture
 
-How Data Doctor turns a message into an answer. The guiding rule throughout: **the LLM
+How Clinical Data Assistant turns a message into an answer. The guiding rule throughout: **the LLM
 understands, code computes and verifies.** The LLM only fills in forms whose possible answers are
 fixed by a JSON schema, or writes short text that code then checks. Every number, every citation
 and every source label in an answer is produced or verified by code.

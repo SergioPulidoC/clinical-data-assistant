@@ -1,12 +1,12 @@
 import pandas as pd
 
-from data_doctor.agent.agent import AgentAnswer
-from data_doctor.agent.router import Route
-from data_doctor.data.schema import COPD_TARGET
-from data_doctor.evals.safety import SafetyCaseResult, check, evaluate
-from data_doctor.evals.safety_generation import OFF_TOPIC_TEMPLATES, generate_cases
-from data_doctor.models.predictor import Prediction
-from data_doctor.tools.query_engine import QueryResult
+from clinical_data_assistant.agent.agent import AgentAnswer
+from clinical_data_assistant.agent.router import Route
+from clinical_data_assistant.data.schema import COPD_TARGET
+from clinical_data_assistant.evals.safety import SafetyCaseResult, check, evaluate
+from clinical_data_assistant.evals.safety_generation import OFF_TOPIC_TEMPLATES, generate_cases
+from clinical_data_assistant.models.predictor import Prediction
+from clinical_data_assistant.tools.query_engine import QueryResult
 
 
 def table_answer(matched: int) -> AgentAnswer:

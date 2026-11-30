@@ -1,9 +1,9 @@
 import pandas as pd
 import pytest
 
-from data_doctor.config import PATIENT_CSV
-from data_doctor.data.loader import load_patients
-from data_doctor.features import encode_features, source_feature
+from clinical_data_assistant.config import PATIENT_CSV
+from clinical_data_assistant.data.loader import load_patients
+from clinical_data_assistant.features import encode_features, source_feature
 
 
 @pytest.fixture(scope="module")

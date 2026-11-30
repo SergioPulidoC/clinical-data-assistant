@@ -125,7 +125,7 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
 * **[Ollama](https://ollama.com/download)**, installed and running.
 * **A GPU with about 12 GB of VRAM or more** for the default model (developed on an RTX 5070 Ti
   with 16 GB). On smaller machines, use a smaller model (see step 4).
-* **The assessment data** (the patient CSV and the notes folder). It isn't included in this
+* **The dataset** (the patient CSV and the notes folder). It isn't included in this
   repository.
 
 ### Setup and Running Instructions
@@ -156,7 +156,7 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
     ollama pull qwen3:14b
     ollama pull qwen3-embedding:0.6b
     ```
-    To use a different LLM, pull it and set `DATA_DOCTOR_LLM_MODEL` (for example
+    To use a different LLM, pull it and set `CLINICAL_DATA_ASSISTANT_LLM_MODEL` (for example
     `qwen3:8b`, which scored 83% against qwen3:14b's 93% on our extraction eval).
 5. **Add the data** so it looks like this:
     ```
@@ -165,27 +165,27 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
     ```
 6. **Train the models:**
     ```bash
-    python -m data_doctor.models.train
+    python -m clinical_data_assistant.models.train
     ```
     This trains both models on 8,000 patients, saves them to `artifacts/models.pkl` and prints
     their results on the other 2,000.
 7. **Build the notes index** (optional: the app builds it on first start if it's missing):
     ```bash
-    python -m data_doctor.documents.collection
+    python -m clinical_data_assistant.documents.collection
     ```
     This embeds every note section once and saves the vectors to `artifacts/notes_index.npz`.
     It's rebuilt automatically whenever the notes, the chunking or the embedding model change.
-8. **Start Data Doctor.** Two options:
+8. **Start Clinical Data Assistant.** Two options:
     * **Web app (recommended):**
         ```bash
-        streamlit run src/data_doctor/app/main.py
+        streamlit run src/clinical_data_assistant/app/main.py
         ```
         Your browser opens at `http://localhost:8501`. Type a question, or click one of the
         brief's questions in the sidebar. Open **How this was answered** under any answer to see
         the query, the model inputs or the note excerpts behind it.
     * **Terminal chat:**
         ```bash
-        python -m data_doctor.chat
+        python -m clinical_data_assistant.chat
         ```
         Type `reset` to start a new conversation and `exit` to quit.
 
@@ -201,7 +201,7 @@ milliseconds, and keeping the agent's flow in plain Python makes every step visi
 ### Project Layout
 
 ```
-src/data_doctor/
+src/clinical_data_assistant/
 ├── data/        loading the CSV with an explicit schema
 ├── models/      training, evaluation and serving of the two models
 ├── llm/         LLM and embedding interfaces, and their Ollama implementations

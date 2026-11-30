@@ -1,11 +1,11 @@
 import pandas as pd
 
-from data_doctor.agent.extraction import Extraction
-from data_doctor.app.charts import probability_figure, query_figure
-from data_doctor.app.details import prediction_inputs, rejected_inputs
-from data_doctor.models.predictor import Prediction
-from data_doctor.tools.query_engine import QueryResult
-from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec
+from clinical_data_assistant.agent.extraction import Extraction
+from clinical_data_assistant.app.charts import probability_figure, query_figure
+from clinical_data_assistant.app.details import prediction_inputs, rejected_inputs
+from clinical_data_assistant.models.predictor import Prediction
+from clinical_data_assistant.tools.query_engine import QueryResult
+from clinical_data_assistant.tools.query_spec import Filter, Grouping, QuerySpec
 
 
 def grouped(table: pd.DataFrame, *groups: str) -> QueryResult:

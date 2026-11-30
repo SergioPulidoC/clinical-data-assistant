@@ -1,6 +1,6 @@
 import pytest
 
-from data_doctor.agent.evidence import check_evidence, numbers_in
+from clinical_data_assistant.agent.evidence import check_evidence, numbers_in
 
 QUESTION = (
     "Predict ALT for a seventy-two year old woman, BMI of 27.5, who doesn’t exercise "

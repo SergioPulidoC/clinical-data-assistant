@@ -6,27 +6,27 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from data_doctor.agent.agent import (
+from clinical_data_assistant.agent.agent import (
     CLARIFICATION_SOURCE,
     QUERY_FAILED,
     UNRESOLVED_FOLLOW_UP,
     Agent,
     AgentAnswer,
 )
-from data_doctor.agent.answer_writer import (
+from clinical_data_assistant.agent.answer_writer import (
     fallback_table_answer,
     unsupported_numbers,
     write_table_answer,
 )
-from data_doctor.agent.conversation import (
+from clinical_data_assistant.agent.conversation import (
     refers_back,
     standalone_question,
     table_follow_up,
     user_words,
 )
-from data_doctor.agent.evidence import check_evidence
-from data_doctor.agent.extraction import Extraction
-from data_doctor.agent.prediction import (
+from clinical_data_assistant.agent.evidence import check_evidence
+from clinical_data_assistant.agent.extraction import Extraction
+from clinical_data_assistant.agent.prediction import (
     CLARIFY_TARGET,
     answer_prediction,
     circular_reply,
@@ -35,16 +35,16 @@ from data_doctor.agent.prediction import (
     requested_targets,
     stated_targets,
 )
-from data_doctor.agent.router import Route
-from data_doctor.data.coercion import coerce_to_schema
-from data_doctor.data.schema import ALT_TARGET, COPD_TARGET
-from data_doctor.documents.collection import NoteCollection
-from data_doctor.documents.index import VectorIndex
-from data_doctor.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
-from data_doctor.models.predictor import Prediction
-from data_doctor.tools.query_engine import QueryResult
-from data_doctor.tools.query_spec import Filter, Grouping, QuerySpec, merge_follow_up
-from data_doctor.tools.table_schema import patient_table_schema
+from clinical_data_assistant.agent.router import Route
+from clinical_data_assistant.data.coercion import coerce_to_schema
+from clinical_data_assistant.data.schema import ALT_TARGET, COPD_TARGET
+from clinical_data_assistant.documents.collection import NoteCollection
+from clinical_data_assistant.documents.index import VectorIndex
+from clinical_data_assistant.llm.base import ChatResponse, Embedder, JsonSchema, LLMClient, Message
+from clinical_data_assistant.models.predictor import Prediction
+from clinical_data_assistant.tools.query_engine import QueryResult
+from clinical_data_assistant.tools.query_spec import Filter, Grouping, QuerySpec, merge_follow_up
+from clinical_data_assistant.tools.table_schema import patient_table_schema
 
 
 class ScriptedLLM(LLMClient):
@@ -337,10 +337,10 @@ def test_a_table_follow_up_is_planned_alone_and_merged_without_routing(patients)
          "group_by": [], "metric": "count", "targets": []}
     )  # fmt: skip
     llm = ScriptedLLM(route("table"), first, "There are 2.", follow, "1 of them is over 60.")
-    data_doctor = agent(llm, patients)
+    assistant = agent(llm, patients)
 
-    previous = data_doctor.answer("How many smokers?")
-    answer = data_doctor.answer("how many of those are over 60?", previous=previous)
+    previous = assistant.answer("How many smokers?")
+    answer = assistant.answer("how many of those are over 60?", previous=previous)
 
     assert "smoker == Yes and age > 60 (1 of 3)" in answer.source
     assert "about the previous patients: smoker == Yes" in answer.question

@@ -1,8 +1,8 @@
 import pandas as pd
 
-from data_doctor.data.coercion import coerce_to_schema
-from data_doctor.data.schema import FEATURES
-from data_doctor.models.reference import fit_reference
+from clinical_data_assistant.data.coercion import coerce_to_schema
+from clinical_data_assistant.data.schema import FEATURES
+from clinical_data_assistant.models.reference import fit_reference
 
 BASE = {
     "age": 40, "sex": "Male", "bmi": 25.0, "smoker": "No", "diagnosis_code": "D1",

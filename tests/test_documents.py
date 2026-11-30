@@ -3,9 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from data_doctor.config import DOCUMENTS_DIR
-from data_doctor.documents.loading import RawNote, deduplicate, load_notes
-from data_doctor.documents.parsing import PREAMBLE, parse_note, split_sections
+from clinical_data_assistant.config import DOCUMENTS_DIR
+from clinical_data_assistant.documents.loading import RawNote, deduplicate, load_notes
+from clinical_data_assistant.documents.parsing import PREAMBLE, parse_note, split_sections
 
 NOTE = """# Discharge Summary - abc-123
 
