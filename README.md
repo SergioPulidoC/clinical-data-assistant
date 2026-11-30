@@ -1,5 +1,6 @@
-# Data Doctor, an AI Health Assistant (POC)
+# Clinical Data Assistant
 
+A locally running AI assistant for clinical analytics, predictive modeling, and evidence-grounded medical information retrieval.
 
 ## 1. The Problem I'm Tackling
 
